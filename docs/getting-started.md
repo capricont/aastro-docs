@@ -15,19 +15,19 @@ slug: /getting-started
 ## Install via Docker
 
 ```bash
-docker pull starwalkn/aastro:latest
+docker pull capricont/aastro:latest
 
 docker run \
   -p 7805:7805 \
   -v $(pwd)/config.yaml:/etc/aastro/config.yaml \
   -e AASTRO_CONFIG=/etc/aastro/config.yaml \
-  starwalkn/aastro:latest
+  capricont/aastro:latest
 ```
 
 ## Build from Source
 
 ```bash
-git clone https://github.com/starwalkn/aastro.git
+git clone https://github.com/capricont/aastro.git
 cd aastro
 
 make all GOOS=linux GOARCH=amd64

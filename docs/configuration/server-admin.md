@@ -18,6 +18,7 @@ gateway:
     port: 7805
     timeout: 20s
     header_timeout: 5s
+    http2: auto
     tls:
       enabled: true
       cert_file: /etc/aastro/server.crt

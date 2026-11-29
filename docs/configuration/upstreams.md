@@ -25,6 +25,7 @@ upstreams:
       max_idle_conns: 100
       max_idle_conns_per_host: 50
       idle_conn_timeout: 90s
+      http2: auto
     tls:
       enabled: true
       cert_file: /etc/aastro/clients/users.crt

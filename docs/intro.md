@@ -7,7 +7,7 @@ slug: /intro
 
 # Aastro API Gateway
 
-[Aastro](https://github.com/starwalkn/aastro) is a lightweight, extensible API Gateway written in Go.
+[Aastro](https://github.com/capricont/aastro) is a lightweight, extensible API Gateway written in Go.
 It simplifies request routing, fan-out to multiple upstream services, and response aggregation - while remaining fast, predictable, and easy to configure.
 
 Aastro focuses on **explicit configuration**, **minimal runtime overhead**, and **clear separation of concerns** between routing, middleware, plugins, and upstream policies.

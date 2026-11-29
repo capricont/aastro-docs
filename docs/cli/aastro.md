@@ -136,13 +136,13 @@ The official image runs `aastro` as the entrypoint, so flags pass through direct
 
 ```bash
 # Start the daemon with a mounted config
-docker run -v $(pwd)/config.yaml:/etc/aastro/config.yaml starwalkn/aastro:1.2.3
+docker run -v $(pwd)/config.yaml:/etc/aastro/config.yaml capricont/aastro:1.2.3
 
 # Test a config without starting the daemon
-docker run -v $(pwd)/config.yaml:/etc/aastro/config.yaml starwalkn/aastro:1.2.3 -t
+docker run -v $(pwd)/config.yaml:/etc/aastro/config.yaml capricont/aastro:1.2.3 -t
 
 # Check the installed version
-docker run --rm starwalkn/aastro:1.2.3 -V
+docker run --rm capricont/aastro:1.2.3 -V
 ```
 
 ## Signals

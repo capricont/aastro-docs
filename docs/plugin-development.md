@@ -16,7 +16,7 @@ Aastro can be extended with custom plugins and middlewares compiled as Go shared
 
 - Go version from `aastro -V`
 - The plugin must be compiled with the **exact same Go version** as the gateway binary. A mismatch causes a panic at startup.
-- Import `github.com/starwalkn/aastro/sdk` - this is the only dependency required.
+- Import `github.com/capricont/aastro/sdk` - this is the only dependency required.
 
 ## Writing a Plugin
 
@@ -44,7 +44,7 @@ type Plugin interface {
 package main
 
 import (
-    "github.com/starwalkn/aastro/sdk"
+    "github.com/capricont/aastro/sdk"
 )
 
 type requestIDPlugin struct{}
@@ -86,7 +86,7 @@ import (
     "io"
     "net/http"
 
-    "github.com/starwalkn/aastro/sdk"
+    "github.com/capricont/aastro/sdk"
 )
 
 type wrapPlugin struct{}
@@ -181,7 +181,7 @@ import (
     "net/http"
     "time"
 
-    "github.com/starwalkn/aastro/sdk"
+    "github.com/capricont/aastro/sdk"
 )
 
 type loggerMiddleware struct {
@@ -241,14 +241,14 @@ myplugin/
 
 `go.mod` must declare `package main` is fine - the binary is never run directly.
 
-The `go.mod` should reference the same `github.com/starwalkn/aastro/sdk` version as the gateway:
+The `go.mod` should reference the same `github.com/capricont/aastro/sdk` version as the gateway:
 
 ```go
 module github.com/yourname/myplugin
 
 go 1.25.4
 
-require github.com/starwalkn/aastro/sdk v0.3.0
+require github.com/capricont/aastro/sdk v0.3.0
 ```
 
 ## Registering in Configuration

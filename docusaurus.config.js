@@ -51,7 +51,7 @@ const coldarkCold = {
 const config = {
     title: 'Aastro Documentation',
     tagline: 'Aastro (Åstro) is a lightweight API Gateway in Go — parallel fan-out, flexible aggregation, and zero configuration magic.',
-    favicon: 'img/rabbt.svg',
+    favicon: 'img/aastro.svg',
     future: {
         v4: true,
     },
@@ -59,7 +59,7 @@ const config = {
     url: 'https://your-docusaurus-site.example.com',
     baseUrl: '/aastro-docs',
 
-    organizationName: 'starwalkn',
+    organizationName: 'capricont',
     projectName: 'aastro-docs',
     trailingSlash: false,
 
@@ -98,7 +98,7 @@ const config = {
             announcementBar: {
               id: 'topbar',
               content:
-                '<span class="topbar-left"><a href="https://github.com/starwalkn/aastro/releases">v0.10.0</a></span>' +
+                '<span class="topbar-left"><a href="https://github.com/capricont/aastro/releases">v0.12.0</a></span>' +
                 '<a href="mailto:alexanderpikeev@gmail.com">Contact us</a>',
               backgroundColor: '#0f141a',
               textColor: '#ffffff',
@@ -118,12 +118,12 @@ const config = {
                         position: 'left',
                     },
                     {
-                        href: 'https://github.com/starwalkn/aastro/discussions',
+                        href: 'https://github.com/capricont/aastro/discussions',
                         label: 'Help',
                         position: 'left',
                     },
                     {
-                        href: 'https://github.com/starwalkn/aastro',
+                        href: 'https://github.com/capricont/aastro',
                         className: 'header-github-link',
                         position: 'right',
                     },
@@ -136,7 +136,7 @@ const config = {
                     src: 'img/aastro-dark.svg',
                     width: 120,
                     height: 120,
-                    href: 'https://github.com/starwalkn/aastro',
+                    href: 'https://github.com/capricont/aastro',
                 },
                 links: [
                     {
@@ -153,11 +153,11 @@ const config = {
                         items: [
                             {
                                 label: 'GitHub Discussions',
-                                href: 'https://github.com/starwalkn/aastro/discussions',
+                                href: 'https://github.com/capricont/aastro/discussions',
                             },
                             {
                                 label: 'GitHub Issues',
-                                href: 'https://github.com/starwalkn/aastro/issues',
+                                href: 'https://github.com/capricont/aastro/issues',
                             },
                         ],
                     },
@@ -166,19 +166,19 @@ const config = {
                         items: [
                             {
                                 label: 'GitHub',
-                                href: 'https://github.com/starwalkn/aastro',
+                                href: 'https://github.com/capricont/aastro',
                             },
                             {
                                 label: 'Releases',
-                                href: 'https://github.com/starwalkn/aastro/releases',
+                                href: 'https://github.com/capricont/aastro/releases',
                             },
                             {
                                 label: 'pkg.go.dev',
-                                href: 'https://pkg.go.dev/github.com/starwalkn/aastro',
+                                href: 'https://pkg.go.dev/github.com/capricont/aastro',
                             },
                             {
                                 label: 'Docker Hub',
-                                href: 'https://hub.docker.com/r/starwalkn/aastro',
+                                href: 'https://hub.docker.com/r/capricont/aastro',
                             },
                         ],
                     },
