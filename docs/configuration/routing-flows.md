@@ -21,7 +21,11 @@ gateway:
         limit: 100
         window: 1s
     flows:
-      - ...
+      - path: /api/health
+        method: GET
+        upstreams:
+          - name: health
+            hosts: http://health-service.local
 ```
 
 | Field                  | Type       | Default | Description                                         |
@@ -30,10 +34,10 @@ gateway:
 | `rate_limiter.enabled` | bool       | `false` | Enable per-IP rate limiting                         |
 | `rate_limiter.config`  | map        | -       | Rate limiter configuration (`limit`, `window`)      |
 
-**Trusted proxies:** when a request arrives from an IP that is _not_ in `trusted_proxies`, Aastro overwrites
-`X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-Port`, and `Forwarded` with values derived from
-the actual connection. When a request comes from a _trusted_ IP, Aastro appends to the existing chain rather than
-overwriting - preserving the full proxy path. Leave this list empty if Aastro is your outermost edge.
+**Trusted proxies:** Aastro checks the immediate peer against `trusted_proxies` before using `X-Forwarded-For` or
+`X-Real-IP` to resolve the client IP. When the peer is trusted, Aastro walks `X-Forwarded-For` from right to left to
+find the first untrusted IP, then falls back to `X-Real-IP` or the peer address if needed. Starting in 0.14.0, it
+ignores incoming fields named in `Connection` during that lookup. Leave this list empty if Aastro is your outermost edge.
 
 **Rate limiter:** the limit is applied per client IP after trusted proxy resolution. The IP used for rate
 limiting is the same one extracted from `X-Forwarded-For` / `X-Real-IP` / `RemoteAddr`.
@@ -52,12 +56,13 @@ flows:
       on_conflict:
         policy: prefer
         prefer_upstream: users
-    plugins:
-      - ...
-    middlewares:
-      - ...
     upstreams:
-      - ...
+      - name: users
+        hosts: http://user-service.local
+        path: /users/{user_id}
+      - name: stats
+        hosts: http://stats-service.local
+        path: /users/{user_id}/stats
 ```
 
 ```yaml
@@ -67,7 +72,9 @@ flows:
     method: GET
     streaming: true
     upstreams:
-      - ...
+      - name: events
+        hosts: http://event-service.local
+        path: /events/{user_id}
 ```
 
 | Field         | Type   | Required        | Default | Description                                                                            |
@@ -113,12 +120,11 @@ Streaming flows bypass these body limits and buffering. See [Streaming & SSE](..
 | `aggregation.on_conflict.policy`          | string | if merge  | -           | Set explicitly to `overwrite`, `first`, `error`, or `prefer` |
 | `aggregation.on_conflict.prefer_upstream` | string | if prefer | -           | Name of the upstream whose values win on collision            |
 
-When `best_effort` is `true` and some (but not all) upstreams fail, the gateway returns HTTP `206 Partial Content`
-with the aggregated data from the successful upstreams as the body - the same shape a full `200` would have - and
-the error codes in the `X-Partial-Errors` response header, one value per failure. The values contain error codes only. When `false`, a
-single upstream failure causes the entire request to fail: an [RFC 9457 Problem Details](../response-format#problem-details)
-document is returned instead, with no data at all. See [Response Format](../response-format#multi-upstream-aggregating-flows)
-for the full behavior, including the response headers and the exact status code chosen on failure.
+Starting in 0.14.0, `best_effort: true` returns `200 OK` with `Result-Partial: ?1` when some upstreams fail
+and at least one succeeds. The body uses the same aggregation format as a full success and includes data from
+the successful upstreams. With `best_effort: false`, any upstream failure produces a
+[Problem Details response](../response-format#problem-details). See [Response Format](../response-format#multi-upstream-aggregating-flows)
+for the full behavior.
 
 ### Aggregation Strategies
 
@@ -143,6 +149,9 @@ array or primitive, it is treated as a malformed response. With `best_effort: tr
 | `first`     | The first upstream to set a key wins; later values are ignored                                      |
 | `error`     | Any key collision immediately returns `409 Conflict` with no data                                   |
 | `prefer`    | The value from `prefer_upstream` always wins on collision; order of other upstreams does not matter |
+
+For a multi-upstream merge flow using `prefer`, `prefer_upstream` must match the name of an upstream in that flow.
+Aastro resolves the name when it builds the router during startup.
 
 ### Streaming
 

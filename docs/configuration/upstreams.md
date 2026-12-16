@@ -33,8 +33,6 @@ upstreams:
       ca_file: /etc/aastro/internal-ca.crt
       server_name: user-service.internal
       min_version: "1.2"
-    policy:
-      ...
 ```
 
 | Field                               | Type           | Required | Default  | Description                                                                            |
@@ -45,7 +43,7 @@ upstreams:
 | `method`                            | string         | false    | original | HTTP method override. Falls back to the incoming request method                        |
 | `timeout`                           | duration       | false    | `3s`     | Per-attempt timeout. Does not include total retry duration                             |
 | `forward_queries`                   | list           | false    | `[]`     | Query parameters to forward. `"*"` forwards all                                        |
-| `forward_headers`                   | list           | false    | `[]`     | Headers to forward. Supports exact names, prefix wildcards (`"X-*"`), or `"*"` for all |
+| `forward_headers`                   | list           | false    | `[]`     | Incoming headers to forward. Supports exact names, prefix wildcards (`"X-*"`), or `"*"` for all eligible headers |
 | `forward_params`                    | list           | false    | `[]`     | Flow path parameters to forward as query string keys. `"*"` forwards all               |
 | `transport.max_idle_conns`          | int            | false    | `100`    | Maximum idle connections across all hosts                                              |
 | `transport.max_idle_conns_per_host` | int            | false    | `50`     | Maximum idle connections per host                                                      |
@@ -65,6 +63,18 @@ three retries can take up to `4 × 2s = 8s` plus three backoff delays. Allow for
 
 **method:** non-streaming flows forward the request body when the effective upstream method is `POST`, `PUT`,
 `PATCH`, or `QUERY`. Other methods omit the body. Streaming flows pass the body directly to the upstream.
+
+### Request header forwarding
+
+Use exact names such as `Authorization`, a prefix such as `"X-*"`, or `"*"` to select incoming headers for this upstream.
+
+Starting in Aastro 0.14.0, the following rules apply to both buffered and streaming requests.
+
+- Explicit hop-by-hop names such as `Upgrade`, `TE`, and `Transfer-Encoding` are configuration errors, regardless of case. The error identifies the upstream and the header.
+- Wildcards skip hop-by-hop fields. For example, `"Transfer-*"` is accepted and skips `Transfer-Encoding`.
+- Aastro processes all `Connection` values before applying `forward_headers`. A request with `Connection: X-Debug` loses its original `X-Debug` header even when that name is explicitly allowed.
+
+For buffered requests, Aastro sets the outgoing content length from the body it sends. For streaming requests, it uses the parsed incoming content length with the original body. The HTTP transport handles framing when the length is unknown.
 
 ### Upstream TLS
 

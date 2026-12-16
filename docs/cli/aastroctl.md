@@ -174,6 +174,10 @@ The command has two modes of operation, chosen automatically per operation:
   `aggregation`: `--mode proxy` (the default) leaves it unset and the flow proxies the upstream's response as-is, and
   `--mode streaming` sets `streaming: true` instead.
 
+Starting in Aastro 0.14.0, import fails validation if it produces an explicit hop-by-hop name in `forward_headers`.
+Remove that header from the source operation or its `x-aastro` settings before importing. See the
+[request header forwarding rules](../configuration/upstreams#request-header-forwarding).
+
 Some inputs are inferred rather than restored:
 
 - Operations that respond with a streamed `*/*` body are scaffolded as streaming flows regardless of `--mode`.

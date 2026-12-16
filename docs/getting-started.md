@@ -64,8 +64,8 @@ gateway:
             timeout: 3s
 ```
 
-A flow with a single upstream (like this one) doesn't need `aggregation` - there's nothing to aggregate. The
-upstream's response is proxied to the client as-is; see [Single-Upstream Flows](response-format#single-upstream-flows-proxy-mode).
+A flow with a single upstream can omit `aggregation`. Aastro preserves the upstream status and body for successful
+responses and applies the [single-upstream response rules](response-format#single-upstream-flows-proxy-mode).
 
 Start the gateway:
 

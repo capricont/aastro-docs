@@ -15,11 +15,8 @@ This is the correct mode for:
 - **Chunked transfer encoding** - large responses streamed without a known `Content-Length`
 - **Any response where buffering is unacceptable** - AI streaming APIs, live data feeds, file downloads
 
-A plain single-upstream flow already forwards the upstream's response verbatim on success - see
-[Single-Upstream Flows](response-format#single-upstream-flows-proxy-mode). Streaming goes one step further: it never
-buffers the body at all, so the response reaches the client incrementally instead of only after the full upstream
-answer has arrived. Reach for streaming specifically when that incremental delivery matters, not just for an
-unwrapped response.
+A [buffered single-upstream flow](response-format#single-upstream-flows-proxy-mode) already preserves the status and
+body of a successful upstream response. Streaming delivers the body incrementally as it arrives.
 
 ## Configuration
 
@@ -49,14 +46,17 @@ The streaming pipeline differs from the standard flow in several ways:
 
 **No gateway body buffering.** For non-streaming flows, Aastro buffers the request body in memory or spills it to
 disk when a [memory limit](configuration/routing-flows#request-body) is configured. The streaming proxy passes the
-request body directly to the upstream, bypassing those per-flow size and buffering settings. It copies the
-request's content length and transfer-encoding metadata to the outgoing request.
+request body directly to the upstream, bypassing those per-flow size and buffering settings. It uses the parsed
+incoming content length for that body. The outgoing HTTP transport handles transfer framing.
 
-**Chunked streaming.** The upstream response body is copied to the client in 16 KiB chunks. After each chunk is written, `Flush()` is called if the underlying `ResponseWriter` supports it. This ensures events reach the client immediately rather than accumulating in a buffer.
+**Incremental writes.** Aastro copies the upstream response with a 16 KiB buffer and calls `Flush()` after each
+write when the underlying `ResponseWriter` supports it. The HTTP server handles framing for the client's protocol.
 
 **Content-Length removed.** The streaming proxy removes upstream `Content-Length` before writing response headers. The downstream HTTP server handles framing.
 
-**Hop-by-hop headers stripped.** `Connection`, `Transfer-Encoding`, `Keep-Alive`, `TE`, `Upgrade`, and other hop-by-hop headers are removed from the upstream response before forwarding to the client. All other upstream headers - including `Content-Type`, `Cache-Control`, and `X-Accel-Buffering` - are forwarded verbatim.
+**Hop-by-hop headers stripped.** Starting in 0.14.0, Aastro filters hop-by-hop headers and fields named in
+`Connection` in both directions. Streaming uses the same [request header forwarding rules](configuration/upstreams#request-header-forwarding)
+as buffered flows.
 
 **Double-write protection.** A `trackingWriter` wrapper tracks whether `WriteHeader` or `Write` have already been called. If the upstream errors after the response headers or body have been written, Aastro skips the fallback Problem Details response described below - headers are already sent and the connection state cannot be rolled back.
 

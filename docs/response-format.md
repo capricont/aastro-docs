@@ -31,10 +31,9 @@ A flow with more than one upstream fans out to all of them and combines the resu
 
 - **Full success** - every upstream succeeded - returns `200 OK` with the aggregated result as the body, exactly the
   `merge`/`array`/`namespace` output, nothing wrapping it.
-- **Partial success** - `aggregation.best_effort: true` and at least one upstream failed, but at least one
-  succeeded - returns `206 Partial Content`. The body has the **same shape** as the 200 case, built only from the
-  upstreams that succeeded. The `X-Partial-Errors` response header contains one error code per failure. It does not
-  contain upstream names. Clients parse the body using the same aggregation format as for a full success.
+- **Partial success** - with `aggregation.best_effort: true`, at least one upstream succeeded and at least one
+  failed. Starting in 0.14.0, Aastro returns `200 OK` with `Result-Partial: ?1`. The body keeps the same
+  aggregation format and contains data from the successful upstreams. Failure details go to logs and traces.
 - **Full failure** - `best_effort: false` and any upstream failed, or `best_effort: true` and *every* upstream
   failed - returns a [Problem Details](#problem-details) document. There is no data to return. The status is usually
   `502`, with one exception: if every *failed* upstream answered with its own 4xx and they all agree on the exact
@@ -43,10 +42,11 @@ A flow with more than one upstream fans out to all of them and combines the resu
   agreement across upstreams first.
 
 ```
-HTTP/1.1 206 Partial Content
+HTTP/1.1 200 OK
 X-Request-ID: 018f4a2b-7c3d-7e4f-a5b6-c7d8e9f0a1b2
 X-Request-Fingerprint: 3f9a1c2b7e4d5061
-X-Partial-Errors: UPSTREAM_UNAVAILABLE
+Result-Partial: ?1
+Cache-Control: no-store
 Content-Type: application/json; charset=utf-8
 
 {
@@ -117,8 +117,7 @@ machine-readable discriminator instead - a closed, generic enum that says nothin
 | Status | Condition |
 |---|---|
 | `2xx` | Single-upstream proxy flow: the upstream's exact success status, such as `200`, `201`, or `204` |
-| `200 OK` | Multi-upstream flow: every upstream succeeded |
-| `206 Partial Content` | Multi-upstream flow with `best_effort: true`: at least one upstream failed but at least one succeeded |
+| `200 OK` | Full aggregation success, or partial success with `Result-Partial: ?1` when `best_effort: true` |
 | `3xx` | Single-upstream flow only: the upstream's own redirect status, forwarded verbatim |
 | `4xx` | Single-upstream flow: the upstream's own client-error status, forwarded verbatim. Multi-upstream flow: only on a full failure where every failed upstream agreed on the same 4xx - see [above](#multi-upstream-aggregating-flows) |
 | `401 Unauthorized` | Auth middleware rejected the request before it reached a flow |
@@ -152,11 +151,21 @@ with the highest priority to determine the status code and `title`. The full set
 
 ## Response Headers
 
+Starting in Aastro 0.14.0, the gateway removes hop-by-hop headers and every field named in an upstream response's
+`Connection` values. In a fan-out flow, each upstream response is filtered before headers are merged.
+
+For buffered responses, the gateway sets `Content-Length` from the final body after response plugins. For streaming
+responses, Aastro discards the upstream's `Content-Length` and lets the HTTP server handle framing.
+
 | Header | Present when | Description |
 |---|---|---|
 | `X-Request-ID` | Reached an upstream | Reuses the incoming `X-Request-ID` request header if the client sent one; otherwise a new lowercase UUIDv7 is generated |
 | `X-Request-Fingerprint` | Reached an upstream | 16-char hex hash of method, route template, header names, and query parameter names |
-| `X-Partial-Errors` | Multi-upstream `206` | One [error code](#error-codes) per failure, with no upstream names. Repeated when more than one upstream failed |
+| `Result-Partial` | Partial aggregation success with `200 OK` | `?1` is Boolean true in [RFC 9651 §3.3.6](https://www.rfc-editor.org/rfc/rfc9651.html#section-3.3.6). Full aggregation success omits the header |
+
+When upgrading from 0.13.0, update clients to check `Result-Partial: ?1` on a `200` instead of looking for `206`
+or reading `X-Partial-Errors`. Aastro adds `Cache-Control: no-store` on partial success to avoid caching transient
+results. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5)
 
 ```
 X-Request-ID: 018f4a2b-7c3d-7e4f-a5b6-c7d8e9f0a1b2
@@ -188,10 +197,11 @@ Content-Type: application/json; charset=utf-8
 **Multi-upstream, partial success - one upstream failed, `best_effort: true`:**
 
 ```
-HTTP/1.1 206 Partial Content
+HTTP/1.1 200 OK
 X-Request-ID: 018f4a2b-7c3d-7e4f-a5b6-c7d8e9f0a1b2
 X-Request-Fingerprint: 3f9a1c2b7e4d5061
-X-Partial-Errors: UPSTREAM_UNAVAILABLE
+Result-Partial: ?1
+Cache-Control: no-store
 Content-Type: application/json; charset=utf-8
 
 {

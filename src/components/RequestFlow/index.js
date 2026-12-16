@@ -15,11 +15,11 @@ const flowScenarios = [
     {
         id: 'partial',
         title: 'Partial success',
-        status: '206 Partial Content',
-        result: 'X-Partial-Errors',
+        status: '200 OK',
+        result: 'Result-Partial: ?1',
         profileOnline: true,
         ordersOnline: false,
-        description: 'Orders is offline. With best_effort enabled, the gateway returns profile data and an X-Partial-Errors header.',
+        description: 'Orders is offline. With best_effort enabled, the gateway returns profile data with Result-Partial set to ?1.',
     },
     {
         id: 'error',
