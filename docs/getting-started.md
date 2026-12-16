@@ -20,13 +20,13 @@ For a runnable demo with two stub upstreams, see the [Docker Compose fan-out exa
 To run the gateway with your own upstream, save the minimal configuration below as `config.yaml` and replace `http://your-service.local` with a host reachable from the container. For Docker, uncomment `bind_addr: 0.0.0.0` under `gateway.admin` in the config below so Docker can forward the admin port to host loopback.
 
 ```bash
-docker pull capricont/aastro:0.12.0
+docker pull capricont/aastro:0.13.0
 
 docker run \
   -p 7805:7805 \
   -p 127.0.0.1:7806:7806 \
   -v "$(pwd)/config.yaml:/etc/aastro/config.yaml:ro" \
-  capricont/aastro:0.12.0
+  capricont/aastro:0.13.0
 ```
 
 ## Build from Source
