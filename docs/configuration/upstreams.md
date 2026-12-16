@@ -50,6 +50,7 @@ upstreams:
 | `transport.max_idle_conns`          | int            | false    | `100`    | Maximum idle connections across all hosts                                              |
 | `transport.max_idle_conns_per_host` | int            | false    | `50`     | Maximum idle connections per host                                                      |
 | `transport.idle_conn_timeout`       | duration       | false    | `90s`    | How long an idle connection is kept in the pool before being closed                    |
+| `transport.http2`                   | string         | false    | `auto`  | `auto`, `on`, or `off`. `on` requires the upstream's `tls.enabled: true`; `off` forces HTTP/1.1 |
 
 **path parameters:** path parameters from the flow path (e.g. `{user_id}`) are substituted into the upstream path.
 Parameters used in `path` must be declared in the flow `path` - validation rejects undeclared parameters at startup.
@@ -58,12 +59,12 @@ Parameters used in `path` must be declared in the flow `path` - validation rejec
 into the upstream path. Use `path: /v1/users/{user_id}` for path substitution, and `forward_params` when the upstream
 expects them as query args.
 
-**timeout:** `timeout` applies per attempt. With `retry.max_retries: 3` and `timeout: 2s`, the worst-case total
-time before the request fails is `3 × 2s = 6s` (plus backoff delay). Set the flow-level `server.timeout` high enough to
-accommodate the full retry budget.
+**timeout:** `timeout` applies per attempt. With `retry.max_retries: 3` and `timeout: 2s`, the initial attempt and
+three retries can take up to `4 × 2s = 8s` plus three backoff delays. Allow for this budget when setting
+`gateway.server.timeout`.
 
-**method:** request body is only forwarded for `POST`, `PUT`, and `PATCH`. For other methods the body is
-discarded regardless of the incoming request.
+**method:** non-streaming flows forward the request body when the effective upstream method is `POST`, `PUT`,
+`PATCH`, or `QUERY`. Other methods omit the body. Streaming flows pass the body directly to the upstream.
 
 ### Upstream TLS
 

@@ -40,7 +40,7 @@ Plugin execution order within each phase matches the order defined in configurat
 
 :::warning
 Plugins are loaded as Go shared objects (`.so`). They must be compiled with the **exact same Go version** as the gateway
-binary. A version mismatch causes a panic at startup. Plugins within a single flow are deduplicated by name - a plugin
+binary. A mismatch can prevent the plugin from loading and cause startup to fail. Plugins within a single flow are deduplicated by name - a plugin
 listed twice is loaded only once.
 :::
 
@@ -50,13 +50,15 @@ listed twice is loaded only once.
 middlewares:
   - name: recoverer
     source: builtin
+    config:
+      enabled: true
   - name: auth
     source: builtin
     config:
       alg: HS256
       issuer: https://auth.example.com
       audience: api
-      hmac_secret: "base64secret"
+      hmac_secret: "dGhpcyBpcyBhIHNlY3JldA==" # Example only; replace before deployment.
   - name: logger
     source: builtin
 ```
@@ -73,8 +75,8 @@ Built-in middlewares:
 
 | Name         | Description                                                |
 |--------------|--------------------------------------------------------------|
-| `recoverer`  | Recovers from panics and returns `500` instead of crashing |
+| `recoverer`  | Recovers from panics and returns `500` when enabled       |
 | `logger`     | Structured request logging with latency and status         |
 | `auth`       | JWT validation (HS256, RS256 with static key or JWKS)      |
-| `compressor` | Response compression (gzip, deflate, br)                   |
+| `compressor` | Response compression (gzip or deflate)                   |
 | `cors`       | Cross-Origin Resource Sharing headers                      |

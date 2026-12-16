@@ -1,2 +1,136 @@
-/* This file can be deleted — all hero styles now live in custom.css.
-   Kept empty as a placeholder in case you want page-specific overrides later. */
+.hero {
+    border-bottom: 1px solid var(--aastro-line);
+    background-color: var(--aastro-tinted);
+}
+
+.heroInner {
+    width: min(100% - 3rem, 76rem);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+        "intro flow"
+        "docs flow";
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+    row-gap: clamp(2rem, 3.5vw, 3rem);
+    align-items: start;
+    padding-block: clamp(3rem, 5vw, 4.5rem);
+}
+
+.intro {
+    grid-area: intro;
+}
+
+.docs {
+    grid-area: docs;
+    min-width: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+}
+
+.product {
+    color: var(--ifm-color-primary);
+    font-family: var(--ifm-font-family-monospace);
+    font-size: .79rem;
+    font-weight: 500;
+    letter-spacing: .045em;
+    margin-bottom: 1.15rem;
+    text-transform: uppercase;
+}
+
+.title {
+    font-size: clamp(2.65rem, 4.9vw, 4.5rem);
+    line-height: .99;
+    letter-spacing: -.065em;
+    margin: 0;
+}
+
+.title span {
+    color: var(--ifm-color-primary);
+}
+
+.lead {
+    max-width: 39ch;
+    margin: 1.55rem 0 1.8rem;
+    color: var(--aastro-muted);
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    line-height: 1.65;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.primary,
+.secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.85rem;
+    gap: 1rem;
+    padding: .6rem 1rem;
+    border: 1px solid transparent;
+    border-radius: .55rem;
+    font-size: .9rem;
+    font-weight: 650;
+}
+
+.primary {
+    background: var(--ifm-color-primary);
+    border-color: var(--aastro-reference-border);
+    color: var(--aastro-on-accent);
+}
+
+.primary:hover {
+    background: var(--ifm-color-primary-dark);
+    color: var(--aastro-on-accent);
+    text-decoration: none;
+}
+
+.secondary {
+    background: var(--aastro-surface);
+    border-color: var(--aastro-reference-border);
+    color: var(--ifm-heading-color);
+}
+
+.secondary:hover {
+    border-color: var(--ifm-color-primary);
+    color: var(--ifm-color-primary);
+    text-decoration: none;
+}
+
+.flow {
+    grid-area: flow;
+    align-self: stretch;
+}
+
+@media (max-width: 840px) {
+    .heroInner {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas:
+            "intro"
+            "flow"
+            "docs";
+    }
+
+    .flow {
+        width: min(100%, 36rem);
+    }
+
+    .title {
+        font-size: clamp(2.85rem, 9.5vw, 4.65rem);
+    }
+}
+
+@media (max-width: 480px) {
+    .heroInner {
+        width: calc(100% - 2rem);
+        gap: 2.1rem;
+        padding-block: 2.75rem;
+    }
+}

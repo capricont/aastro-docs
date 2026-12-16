@@ -182,7 +182,7 @@ A typical setup with the OTel Collector and Jaeger:
 # docker-compose.yaml
 services:
   aastro:
-    image: aastro:latest
+    image: capricont/aastro:0.12.0
     volumes:
       - ./aastro.yaml:/etc/aastro/config.yaml
     ports: [ "7805:7805" ]

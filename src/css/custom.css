@@ -1,799 +1,412 @@
-@import '@fontsource/jetbrains-mono/500.css';
-@import '@fontsource/jetbrains-mono/500-italic.css';
-@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+@import '@fontsource/jetbrains-mono/latin-500-italic.css';
+@import '@fontsource/jetbrains-mono/latin-700.css';
 
-@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400..800&family=Manrope:wght@600;700&display=swap');
+@font-face {
+    font-family: Geist;
+    src: url('./fonts/geist-latin-variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Inter;
+    src: url('./fonts/inter-latin-variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
 
 :root {
-    --ifm-color-primary: #1A6FD4;
-    --ifm-color-primary-dark: #1050A0;
-    --ifm-color-primary-darker: #0E4A95;
-    --ifm-color-primary-darkest: #0A3470;
-    --ifm-color-primary-light: #5AA3DE;
-    --ifm-color-primary-lighter: #7AB6E6;
-    --ifm-color-primary-lightest: #A8CFEC;
+    --ifm-color-primary: #164bba;
+    --ifm-color-primary-dark: #103a94;
+    --ifm-color-primary-darker: #0e337f;
+    --ifm-color-primary-darkest: #0b2866;
+    --ifm-color-primary-light: #1956d4;
+    --ifm-color-primary-lighter: #2160dd;
+    --ifm-color-primary-lightest: #4579e1;
 
-    --ifm-background-color: #F8FBFF;
-    --ifm-navbar-background-color: #FFFFFF;
-    --ifm-sidebar-background-color: rgba(234, 240, 247, 0.7);
-    --ifm-heading-color: #0f141a;
-    --ifm-font-color-base: #0f141a;
+    --aastro-surface: #fcfcfb;
+    --aastro-tinted: #f2f4f6;
+    --aastro-selected: #e1eaff;
+    --aastro-line: #d0d5de;
+    --aastro-reference-radius: .7rem;
+    --aastro-reference-border: #263142;
+    --aastro-muted: #455367;
+    --aastro-sidebar-caret-highlight: #2368dc;
+    --aastro-on-accent: #fff;
 
-    --aastro-border-subtle: rgba(221, 232, 244, 0.7);
-    --aastro-border-strong: #d5dbdb;
-
-    --aastro-glass-bg: rgba(255, 255, 255, 0.62);
-    --aastro-glass-border: rgba(221, 232, 244, 0.75);
-    --aastro-glass-blur: blur(12px) saturate(180%);
-
-    --aastro-hero-bg-gradient: linear-gradient(180deg, #0f141a 0%, #1a2335 100%);
-
-    --aastro-font-sans: "Public Sans", sans-serif;
-    --aastro-font-display: "Manrope", sans-serif;
-    --aastro-font-mono: "JetBrains Mono", monospace;
-    --ifm-font-family-base: var(--aastro-font-sans);
-
-    --aastro-weight-body: 400;
-    --aastro-weight-strong: 600;
-    --aastro-weight-link: 600;
-    --aastro-weight-mono: 500;
-    --aastro-weight-heading: 700;
-
-    --aastro-size-hero: clamp(2.5rem, 5vw, 3.5rem);
-    --aastro-size-h1: 2.15rem;
-    --aastro-size-h2: 1.8rem;
-    --aastro-size-body: 1.1em;
-    --aastro-size-code: 0.85em;
-    --aastro-size-pre: 0.90em;
-
-    --aastro-link-underline-thickness: 2px;
-    --aastro-link-underline-offset: 3px;
-
-    --aastro-pre-background: #EAF3FB;
-    --aastro-pre-border: #C6DFF3;
-
-    --ifm-code-font-size: 95%;
-
-    --ifm-hr-background-color: var(--aastro-border-subtle);
-    --ifm-hr-height: 2px;
-    --ifm-hr-margin-vertical: 2rem;
-    --ifm-hr-margin-horizontal: 2rem;
-
-    --ifm-paragraph-margin-bottom: 0.75rem;
-
-    --ifm-navbar-search-input-background-color: transparent;
-    --ifm-navbar-search-input-icon: url('data:image/svg+xml;utf8,<svg fill="%231A6FD4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" height="16px" width="16px"><path d="M6.02945,10.20327a4.17382,4.17382,0,1,1,4.17382-4.17382A4.15609,4.15609,0,0,1,6.02945,10.20327Zm9.69195,4.2199L10.8989,9.59979A5.88021,5.88021,0,0,0,12.058,6.02856,6.00467,6.00467,0,1,0,9.59979,10.8989l4.82338,4.82338a.89729.89729,0,0,0,1.29912,0,.89749.89749,0,0,0-.00087-1.29909Z"/></svg>');
-
-    --ifm-menu-link-sublist-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path fill="%230f141a" d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>');
-
-    --docusaurus-collapse-button-bg: transparent;
-    --docusaurus-collapse-button-bg-hover: rgba(26, 111, 212, 0.06);
-    --docusaurus-highlighted-code-line-bg: rgba(26, 111, 212, 0.08);
-
-    --aastro-announcement-bar-height: 36px;
+    --ifm-background-color: var(--aastro-surface);
+    --ifm-background-surface-color: var(--aastro-surface);
+    --ifm-navbar-background-color: var(--aastro-surface);
+    --ifm-heading-color: #171f2c;
+    --ifm-font-color-base: #171f2c;
+    --ifm-font-color-secondary: var(--aastro-muted);
+    --ifm-font-family-base: Geist, system-ui, sans-serif;
+    --ifm-heading-font-family: Inter, Geist, system-ui, sans-serif;
+    --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, monospace;
+    --ifm-heading-font-weight: 700;
+    --ifm-line-height-base: 1.65;
+    --ifm-navbar-height: 4.25rem;
+    --ifm-navbar-shadow: none;
+    --ifm-navbar-link-color: var(--aastro-muted);
+    --ifm-navbar-search-input-background-color: var(--aastro-tinted);
+    --ifm-navbar-search-input-color: var(--ifm-font-color-base);
+    --ifm-navbar-search-input-placeholder-color: var(--aastro-muted);
+    --ifm-menu-color: var(--aastro-muted);
+    --ifm-menu-color-active: var(--ifm-color-primary);
+    --ifm-menu-color-background-active: var(--aastro-selected);
+    --ifm-menu-color-background-hover: var(--aastro-selected);
+    --ifm-toc-border-color: var(--aastro-line);
+    --ifm-toc-link-color: var(--aastro-muted);
+    --ifm-breadcrumb-item-background-active: var(--aastro-selected);
+    --ifm-table-border-color: var(--aastro-line);
+    --ifm-table-stripe-background: var(--aastro-tinted);
+    --ifm-hr-background-color: var(--aastro-line);
+    --ifm-code-background: var(--aastro-tinted);
+    --ifm-color-info: var(--ifm-color-primary);
+    --ifm-color-info-contrast-background: var(--aastro-selected);
+    --ifm-color-info-contrast-foreground: var(--ifm-font-color-base);
+    --ifm-code-font-size: 86%;
+    --docusaurus-highlighted-code-line-bg: #164bba1f;
+    --doc-sidebar-width: 17.5rem;
+    --search-local-modal-background: var(--aastro-tinted);
+    --search-local-hit-background: var(--aastro-surface);
+    --search-local-hit-color: var(--ifm-font-color-base);
+    --search-local-hit-active-color: var(--aastro-on-accent);
+    --search-local-highlight-color: var(--ifm-color-primary);
+    --search-local-muted-color: var(--aastro-muted);
 }
 
-.main-wrapper:not(:has(.theme-doc-sidebar-container)) {
-    background: #ffffff;
+[data-theme='dark'] {
+    --ifm-color-primary: #a6c5ff;
+    --ifm-color-primary-dark: #d5e4ff;
+    --ifm-color-primary-darker: #83adfb;
+    --ifm-color-primary-darkest: #6b9cf3;
+    --ifm-color-primary-light: #b9d1ff;
+    --ifm-color-primary-lighter: #c7daff;
+    --ifm-color-primary-lightest: #eaf1ff;
+
+    --aastro-surface: #171d27;
+    --aastro-tinted: #202836;
+    --aastro-selected: #2c4164;
+    --aastro-line: #475568;
+    --aastro-reference-border: #8da3c3;
+    --aastro-muted: #bdcbdf;
+    --aastro-sidebar-caret-highlight: #eaf1ff;
+    --aastro-on-accent: #142441;
+    --ifm-navbar-search-input-icon: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="%23bdcbdf" stroke-width="1.7" stroke-linecap="round"%3E%3Ccircle cx="8.5" cy="8.5" r="5.25"/%3E%3Cpath d="m12.25 12.25 4 4"/%3E%3C/svg%3E');
+
+    --ifm-heading-color: #f3f6fc;
+    --ifm-font-color-base: #f3f6fc;
+    --ifm-color-emphasis-300: var(--aastro-line);
+    --docusaurus-highlighted-code-line-bg: #a6c5ff1f;
 }
 
-.main-wrapper:has(.theme-doc-sidebar-container) {
-    --ifm-background-color: #F8FBFF;
-    background-color: #ffffff;
+h1,
+h2,
+h3,
+h4 {
+    letter-spacing: -.037em;
 }
 
-.main-wrapper:has(.theme-doc-sidebar-container) .theme-doc-markdown {
-    padding: 0 1rem;
-}
-
-.hero {
-    padding: 5rem 0 5.5rem;
-    text-align: left;
-    background: var(--aastro-hero-bg-gradient);
-    color: #ffffff;
-    overflow: hidden;
-}
-
-.hero__title {
-    font-family: var(--aastro-font-display);
-    font-weight: 800;
-    font-size: var(--aastro-size-hero);
-    letter-spacing: -0.015em;
-    line-height: 1.15;
-    margin: 0 0 1.25rem;
-    padding: 0;
-    color: #ffffff;
-    background: none;
-    -webkit-background-clip: initial;
-    -webkit-text-fill-color: initial;
-    background-clip: initial;
-    animation: none;
-    text-align: left;
-}
-
-.hero .hero__subtitle {
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 1.1rem;
-    line-height: 1.6;
-    max-width: 60rem;
-    margin: 0;
-    font-weight: 400;
-    text-align: left;
-}
-
-.homepage-features {
-    background: #ffffff;
-    padding: 0;
-    margin: 0;
-    border: none;
-}
-
-.homepage-features h3,
-.homepage-features p {
-    color: var(--ifm-font-color-base);
-}
-
-.markdown h1,
-.markdown h2,
-.markdown h3,
-.markdown h4 {
-    font-family: var(--aastro-font-display), sans-serif;
-    font-weight: var(--aastro-weight-heading);
-}
-
-.markdown h1 {
-    font-size: var(--aastro-size-h1);
-    color: #0f141a;
-    padding-bottom: 0.6rem;
-    border-bottom: 1.5px solid #d5dbdb;
-    margin-bottom: 1.75rem;
-}
-
-.markdown h2 {
-    font-size: var(--aastro-size-h2);
-    margin-top: 2.5rem;
-    margin-bottom: 0.75rem;
-}
-
-.markdown p {
-    font-size: var(--aastro-size-body);
-    font-weight: var(--aastro-weight-body);
-    color: #0f141a;
-    line-height: 1.6;
-}
-
-.markdown li {
-    font-size: var(--aastro-size-body);
-    font-weight: var(--aastro-weight-body);
-    color: #0f141a;
-    line-height: 1.6;
-    margin-top: 0.15rem;
-}
-
-.markdown a {
-    font-weight: var(--aastro-weight-link);
-    text-decoration: none;
-}
-
-.markdown a:hover,
-.markdown a:focus-visible {
-    color: var(--ifm-color-primary-dark);
-    text-decoration: underline;
-    text-decoration-color: currentColor;
-    text-decoration-thickness: var(--aastro-link-underline-thickness);
-    text-underline-offset: var(--aastro-link-underline-offset);
-}
-
-.markdown hr {
-    margin-top: -1.4rem;
-    margin-bottom: 1.8rem;
-}
-
-.markdown :not(pre) > code,
-.table-of-contents code {
-    color: var(--ifm-heading-color);
-    background-color: var(--aastro-pre-background);
-    border: 1px solid var(--aastro-pre-border);
-    padding: 0.05rem 0.35rem;
-    border-radius: 6px;
-    font-family: var(--aastro-font-mono);
-    font-size: var(--aastro-size-code);
-    font-weight: var(--aastro-weight-mono);
-    line-height: 1.5;
-    white-space: nowrap;
-}
-
-.table-of-contents {
-    color: #424650;
-    font-weight: 500;
-    font-size: 0.89em;
-    line-height: 17px;
-}
-
-.markdown pre,
-.theme-code-block {
-    background-color: var(--aastro-pre-background) !important;
-    border: 0.4px solid var(--aastro-pre-border);
-    border-radius: 8px;
-    box-shadow: none;
-}
-
-.markdown pre code {
-    background-color: transparent !important;
-    border: none;
-    padding: 0.9rem 1rem;
-    font-family: var(--aastro-font-mono);
-    font-weight: var(--aastro-weight-mono);
-    font-size: var(--aastro-size-pre);
-    color: #0f141a;
-}
-
-.markdown table td:not(:last-child) {
-    white-space: nowrap;
+:focus-visible {
+    outline: 2px solid var(--ifm-color-primary);
+    outline-offset: 3px;
 }
 
 .navbar {
-    background: #FFFFFF;
-    border-bottom: 1px solid var(--aastro-border-strong);
-    box-shadow: none;
-    position: sticky;
-    top: var(--aastro-announcement-bar-height);
-    z-index: 199;
-}
-
-/* The sticky doc sidebar and table-of-contents assume only the navbar is
-   pinned to the top of the viewport. Since the announcement bar above is
-   also sticky and never dismissed, offset both by its height so the header
-   doesn't creep over them while scrolling. */
-.theme-doc-sidebar-container > div[class*="sidebarViewport"] {
-    top: var(--aastro-announcement-bar-height);
-    max-height: calc(100vh - var(--aastro-announcement-bar-height));
-}
-
-.theme-doc-toc-desktop {
-    top: calc(var(--ifm-navbar-height) + var(--aastro-announcement-bar-height) + 1rem) !important;
-    max-height: calc(100vh - (var(--ifm-navbar-height) + var(--aastro-announcement-bar-height) + 2rem)) !important;
-}
-
-/* Docusaurus offsets heading anchor targets by the navbar height alone
-   (scroll-margin-top) so clicking a TOC/hash link doesn't land the heading
-   under the sticky navbar. It doesn't know about the announcement bar
-   stacked above the navbar, so add its height too, or the heading still
-   ends up hidden behind the header when jumped to. */
-.anchor {
-    scroll-margin-top: calc(var(--ifm-navbar-height) + var(--aastro-announcement-bar-height) + 0.5rem) !important;
-}
-
-.navbar--hidden {
-    transform: translate3d(0, 0, 0) !important;
-}
-
-.navbar__logo {
-    height: 100%;
-    display: flex;
-    align-items: center;
-}
-
-.navbar__logo img {
-    height: 3.5rem;
-    width: auto;
-    max-height: 100%;
-    background: transparent;
-    border-radius: 8px;
-    padding: 2px;
-    margin-top: -0.3rem;
+    border-bottom: 1px solid var(--aastro-line);
+    padding-inline: clamp(1rem, 3vw, 2.25rem);
 }
 
 .navbar__brand {
-    align-items: center;
+    color: var(--ifm-heading-color);
+    gap: .45rem;
+}
+
+.navbar__title {
+    font-family: var(--ifm-heading-font-family);
+    font-size: 1.42rem;
+    letter-spacing: -.045em;
+}
+
+.navbar__logo {
+    height: 2.25rem;
+    margin-right: 0;
 }
 
 .navbar__link {
-    color: #0f141a;
-    font-weight: 500;
-}
-
-.navbar__link:hover {
-    color: var(--ifm-color-primary);
+    font-size: .88rem;
+    font-weight: 600;
 }
 
 .navbar__search-input {
-    background: rgba(255, 255, 255, 0.55) url('data:image/svg+xml;utf8,<svg fill="%237A9AC0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" height="16px" width="16px"><path d="M6.02945,10.20327a4.17382,4.17382,0,1,1,4.17382-4.17382A4.15609,4.15609,0,0,1,6.02945,10.20327Zm9.69195,4.2199L10.8989,9.59979A5.88021,5.88021,0,0,0,12.058,6.02856,6.00467,6.00467,0,1,0,9.59979,10.8989l4.82338,4.82338a.89729.89729,0,0,0,1.29912,0,.89749.89749,0,0,0-.00087-1.29909Z"/></svg>') no-repeat 0.75rem center / 1rem 1rem;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid var(--aastro-glass-border);
-    border-radius: 10px;
-    color: var(--ifm-heading-color);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    border: 1px solid var(--aastro-line);
+    border-radius: .55rem;
+    font-size: .85rem;
 }
 
-.navbar__search .navbar__search-input:focus {
-    background: rgba(255, 255, 255, 0.85) url('data:image/svg+xml;utf8,<svg fill="%231A6FD4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" height="16px" width="16px"><path d="M6.02945,10.20327a4.17382,4.17382,0,1,1,4.17382-4.17382A4.15609,4.15609,0,0,1,6.02945,10.20327Zm9.69195,4.2199L10.8989,9.59979A5.88021,5.88021,0,0,0,12.058,6.02856,6.00467,6.00467,0,1,0,9.59979,10.8989l4.82338,4.82338a.89729.89729,0,0,0,1.29912,0,.89749.89749,0,0,0-.00087-1.29909Z"/></svg>') no-repeat 0.75rem center / 1rem 1rem;
-    border-color: var(--ifm-color-primary-dark);
-    outline: none !important;
-}
-
-.navbar__search kbd {
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px solid var(--aastro-glass-border);
-    border-radius: 5px;
-    color: #7A8BAD;
-    font-size: 0.72rem;
-    box-shadow: none;
-    backdrop-filter: blur(4px);
-}
-
-.navbar__search:focus-within kbd {
-    background: var(--ifm-color-primary-dark);
-    border-color: var(--ifm-color-primary-dark);
-    color: #EBF3FC;
-}
-
-.header-github-link:hover {
-    opacity: 0.6;
-}
-
-.header-github-link:before {
-    background: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' fill='%23041E42'%3E%3Cpath d='M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'/%3E%3C/svg%3E") no-repeat;
-    content: "";
-    display: flex;
-    height: 24px;
-    width: 24px;
+.navbar__search-input:focus-visible {
+    outline-offset: 2px;
 }
 
 .navbar-sidebar {
     height: 100dvh;
-    background-color: #ffffff;
 }
 
-.navbar-sidebar__backdrop {
-    background-color: rgba(4, 30, 66, 0.4);
+.navbar-sidebar__brand {
+    border-bottom: 1px solid var(--aastro-line);
+    box-shadow: none;
+}
+
+.aastro-external-link {
+    display: inline-block;
+    margin-inline-start: .3rem;
+    vertical-align: -.13em;
 }
 
 .theme-doc-sidebar-container {
-    border-right: 1px solid var(--aastro-border-strong);
+    background: var(--aastro-tinted);
 }
 
-.menu {
-    font-family: var(--aastro-font-sans);
-    padding: 0.5rem;
-}
-
-.menu__list {
-    font-size: 0.875rem;
-}
-
-.menu__list-item {
-    margin: 0;
-}
-
-.menu__list .menu__list {
-    padding-left: 0.75rem;
+.theme-doc-sidebar-container .menu {
+    padding: 1.1rem .75rem;
 }
 
 .menu__link {
-    color: #424650;
-    font-weight: 500;
-    font-size: var(--aastro-size-body);
-    padding: 0.3rem 0.75rem;
-    border-radius: 4px;
-    line-height: 1.4;
-    transition: background 0.15s ease, color 0.15s ease;
+    border-radius: .45rem;
+    font-size: .87rem;
+    line-height: 1.35;
+    padding-block: .53rem;
 }
 
-.menu__link:hover {
-    background-color: rgba(26, 111, 212, 0.06);
-    color: var(--ifm-color-primary);
+.menu__link--active:not(.menu__link--sublist) {
+    font-weight: 650;
 }
 
-.menu__link--active {
-    color: var(--ifm-color-primary);
-    background-color: rgba(26, 111, 212, 0.08);
-    font-weight: 700;
+.theme-doc-sidebar-menu .menu__link--sublist-caret::after,
+.theme-doc-sidebar-menu .menu__caret::before {
+    background: var(--aastro-muted);
+    filter: none;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.5 4.1a.8.8 0 0 1 1.3-.6l4.3 3.9a.8.8 0 0 1 0 1.2l-4.3 3.9a.8.8 0 0 1-1.3-.6z'/%3E%3C/svg%3E") center / 1rem no-repeat;
+    transform: rotate(0deg);
 }
 
-.menu__link--active:hover {
-    background-color: rgba(26, 111, 212, 0.10);
+.theme-doc-sidebar-menu .menu__link--sublist-caret[aria-expanded='true']::after,
+.theme-doc-sidebar-menu .menu__caret[aria-expanded='true']::before {
+    transform: rotate(90deg);
 }
 
-/* Hide the default Docusaurus caret (right-side chevron) */
-.menu__link--sublist-caret::after {
-    display: none !important;
+.theme-doc-sidebar-menu .menu__link--sublist-caret:is([aria-expanded='true'], :hover, :focus-visible)::after,
+.theme-doc-sidebar-menu .menu__caret:is([aria-expanded='true'], :hover, :focus-visible)::before {
+    background-color: var(--aastro-sidebar-caret-highlight);
 }
 
-/* Give the category link a left gutter for the triangle */
-.menu__list-item-collapsible > .menu__link--sublist-caret {
-    position: relative;
-    padding-left: 1.5rem;
+.theme-doc-markdown {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
-/* Categories that link to their own page (e.g. Configuration, CLI) render
-   their toggle as a separate button instead of folding it into the link,
-   so the link itself never gets the gutter above. Match it anyway so its
-   label lines up with sibling pages instead of sitting to their left. */
-.menu__list-item-collapsible > .menu__link:not(.menu__link--sublist-caret) {
-    padding-left: 1.5rem;
+.theme-doc-markdown h1 {
+    font-size: clamp(2.35rem, 4vw, 3.65rem);
+    line-height: 1.03;
+    margin-bottom: 1.6rem;
 }
 
-/* Filled triangle, rounded corners, sitting in the left gutter */
-.menu__list-item-collapsible > .menu__link--sublist-caret::before {
-    content: "";
-    position: absolute;
-    left: 0.5rem;
-    top: 50%;
-    width: 0.6rem;
-    height: 0.6rem;
-    transform: translateY(-50%);
-    background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M3 1.5 L7.5 5 L3 8.5 Z" fill="%23424650" stroke="%23424650" stroke-width="1.4" stroke-linejoin="round"/></svg>');
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    transition: transform 0.15s ease;
+.theme-doc-markdown h2 {
+    margin-top: 2.65rem;
+    font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+    line-height: 1.15;
 }
 
-/* Rotate the triangle down when the category is expanded */
-.menu__list-item-collapsible > .menu__link--sublist-caret[aria-expanded="true"]::before {
-    transform: translateY(-50%) rotate(90deg);
+.theme-doc-markdown h3 {
+    font-size: 1.38rem;
+    line-height: 1.2;
 }
 
-/* Categories that link to their own page (e.g. Configuration, CLI) render
-   their toggle as a separate button instead of as part of the link, and by
-   default it uses Infima's chevron icon. Restyle it to match the filled
-   triangle used by the other sidebar categories. */
-.menu__caret::before {
-    content: "" !important;
-    background: none !important;
-    background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M3 1.5 L7.5 5 L3 8.5 Z" fill="%23424650" stroke="%23424650" stroke-width="1.4" stroke-linejoin="round"/></svg>') !important;
-    background-repeat: no-repeat !important;
-    background-position: center !important;
-    background-size: 0.6rem 0.6rem !important;
-    filter: none !important;
-    width: 1.25rem !important;
-    height: 1.25rem !important;
-    transform: rotate(0deg) !important;
-    transition: transform 0.15s ease !important;
+.theme-doc-markdown p,
+.theme-doc-markdown li {
+    line-height: 1.72;
 }
 
-/* Rotate the triangle down when the category is expanded */
-.menu__caret[aria-expanded="true"]::before {
-    transform: rotate(90deg) !important;
+.markdown a:not(.hash-link) {
+    text-underline-offset: .2em;
 }
 
-.theme-doc-version-badge {
-    float: right;
-    margin-top: -2.5rem;
+.markdown a:not(.hash-link):hover {
+    text-decoration-thickness: .09em;
 }
 
-.theme-admonition.alert--info,
-.alert--info,
-div[class*="admonition"][class*="info"] {
-    background-color: #f3f8fd;
-    border-color: #b3d4f5;
+.markdown :not(pre) > code {
+    border: 1px solid var(--aastro-line);
+    border-radius: .3rem;
+    color: var(--ifm-heading-color);
+    white-space: normal;
+    box-decoration-break: clone;
 }
 
-.theme-admonition.alert--info .admonition-icon svg {
-    fill: #1A6FD4;
-}
-
-.theme-admonition.alert--warning,
-.alert--warning,
-div[class*="admonition"][class*="warning"] {
-    background-color: #fef9e7;
-    border-color: #f4d574;
-}
-
-.theme-admonition.alert--warning .admonition-icon svg {
-    fill: #b88b00;
-}
-
-.theme-admonition.alert--danger,
-.alert--danger,
-div[class*="admonition"][class*="danger"] {
-    background-color: #fdf2f2;
-    border-color: #f5b5b5;
-}
-
-.theme-admonition.alert--danger .admonition-icon svg {
-    fill: #c41e1e;
-}
-
-.theme-admonition.alert--success,
-.alert--success,
-div[class*="admonition"][class*="success"] {
-    background-color: #f0f8f0;
-    border-color: #b5d4b5;
-}
-
-.theme-admonition.alert--success .admonition-icon svg {
-    fill: #1d8a1d;
-}
-
-[role="banner"].theme-announcement-bar {
-    background: #0f141a !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(12px);
-    padding: 0;
-    min-height: var(--aastro-announcement-bar-height);
-    display: flex;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 200;
-}
-
-[role="banner"].theme-announcement-bar > div {
-    width: 100%;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    padding: 0 1.5rem;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 0.78rem;
-    font-weight: 600;
-    justify-content: space-between;
-}
-
-[role="banner"].theme-announcement-bar a {
-    color: #FFFFFF;
-    text-decoration: none;
-    font-size: 0.92rem;
-    font-weight: 600;
-    line-height: 1;
-    transition: color 0.18s ease, text-decoration-color 0.18s ease;
-}
-
-[role="banner"].theme-announcement-bar a:hover {
-    color: var(--ifm-color-primary-light);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-thickness: 1px;
-}
-
-.footer {
-    background-color: #0f141a;
-    position: relative;
-    overflow: hidden;
-}
-
-.footer::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(
-            90deg,
-            transparent 0%,
-            rgba(90, 163, 222, 0.6) 20%,
-            rgba(26, 111, 212, 0.8) 50%,
-            rgba(90, 163, 222, 0.6) 80%,
-            transparent 100%
-    );
-}
-
-.footer .container {
-    display: flex;
-    align-items: flex-start;
-    gap: 4rem;
-}
-
-.footer__bottom {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-    flex-shrink: 0;
-    order: -1;
-}
-
-.footer__bottom .margin-bottom--sm {
-    margin-bottom: 0.75rem;
-}
-
-.footer__copyright {
-    font-size: 0.8rem;
-    opacity: 0.6;
-}
-
-.footer__links {
-    flex: 1;
-    margin: 0;
-    margin-left: 6rem;
-}
-
-
-/* --- Tables: AWS-style clean tables --- */
+.theme-code-block,
 .markdown table {
-    display: table;
-    width: 100%;
-    border-collapse: collapse;
-    margin: 1.5rem 0;
-    font-size: 0.95em;
-    border: 1px solid var(--aastro-border-strong);
-    border-radius: 8px;
+    border: 1px solid var(--aastro-reference-border);
+    border-radius: var(--aastro-reference-radius);
+}
+
+.theme-code-block {
+    box-shadow: none !important;
+}
+
+.theme-code-block:not(pre) {
     overflow: hidden;
 }
 
-.markdown table thead {
-    background-color: #f7f9fb;
+.theme-code-block pre:focus-visible {
+    outline-offset: -2px;
 }
 
-.markdown table thead tr {
-    border-bottom: 2px solid var(--aastro-border-strong);
+.theme-code-block code {
+    line-height: 1.65;
+}
+
+.markdown table {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .91rem;
+}
+
+.markdown table :is(tr, th, td) {
+    border: 0;
+}
+
+.markdown table tr > * + * {
+    border-inline-start: 1px solid var(--aastro-line);
+}
+
+.markdown table tbody tr > * {
+    border-block-start: 1px solid var(--aastro-line);
 }
 
 .markdown table th {
-    font-weight: var(--aastro-weight-strong);
-    color: #0f141a;
     text-align: left;
-    padding: 0.65rem 0.9rem;
-    border: none;
 }
 
 .markdown table td {
-    font-size: var(--aastro-size-body);
-    font-weight: var(--aastro-weight-body);
-    color: #0f141a;
-    line-height: 1.6;
-    padding: 0.6rem 0.9rem;
-    border: none;
-    border-top: 1px solid #eceff1;
+    min-width: 7rem;
     vertical-align: top;
 }
 
-.markdown table tbody tr {
-    background-color: #ffffff;
-    transition: background-color 0.12s ease;
-}
-
-.markdown table tbody tr:nth-child(even) {
-    background-color: #fafbfc;
-}
-
-.markdown table tbody tr:hover {
-    background-color: #f3f8fd;
-}
-
-/* Inline code inside tables — slightly tighter so cells stay compact */
-.markdown table code {
-    font-size: 0.85em;
-    padding: 0.05rem 0.3rem;
-}
-
-/* --- Headings hierarchy for reference-heavy pages --- */
-.markdown h3 {
-    font-size: 1.3rem;
-    color: #0f141a;
-    margin-top: 2rem;
-    margin-bottom: 0.75rem;
-}
-
-.markdown h4 {
-    font-size: 1.05rem;
-    color: #0f141a;
-    margin-top: 1.5rem;
-    margin-bottom: 0.5rem;
-}
-
-/* --- Anchor links on headings (the paragraph mark that appears on hover) --- */
-.markdown .hash-link {
-    color: var(--ifm-color-primary);
-    opacity: 0;
-    padding-left: 0.4rem;
-    transition: opacity 0.15s ease;
-}
-
-.markdown .hash-link::before {
-    content: '§';
-}
-
-.markdown .hash-link,
-.markdown .hash-link:hover,
-.markdown .hash-link:focus-visible {
-    text-decoration: none;
-}
-
-.markdown h1:hover .hash-link,
-.markdown h2:hover .hash-link,
-.markdown h3:hover .hash-link,
-.markdown h4:hover .hash-link {
-    opacity: 0.6;
-}
-
-/* --- Code block comments: make them readable but subdued --- */
-.markdown pre code .token.comment {
-    color: #5C7691;
-    font-style: italic;
-}
-
-/* --- Strong/bold text in body --- */
-.markdown strong {
-    font-weight: var(--aastro-weight-strong);
-    color: #0f141a;
-}
-
-/* --- Blockquotes (if used) --- */
 .markdown blockquote {
-    border-left: 3px solid var(--ifm-color-primary);
-    background-color: #f7f9fb;
-    padding: 0.75rem 1rem;
-    margin: 1.5rem 0;
-    border-radius: 0 6px 6px 0;
-    color: #424650;
+    background: var(--aastro-tinted);
 }
 
-.markdown blockquote p {
-    margin-bottom: 0;
+.table-of-contents {
+    font-size: .8rem;
+    line-height: 1.5;
 }
 
-/* --- Lists: tighter, cleaner spacing --- */
-.markdown ul,
-.markdown ol {
-    margin-bottom: 1rem;
-    padding-left: 1.4rem;
-}
-
-.markdown li > ul,
-.markdown li > ol {
-    margin-top: 0.15rem;
-    margin-bottom: 0;
-}
-
-/* --- "Table of Contents" on the right: tighten and theme --- */
-.table-of-contents__link:hover,
-.table-of-contents__link--active {
+.table-of-contents__link--active,
+.breadcrumbs__item--active .breadcrumbs__link {
     color: var(--ifm-color-primary);
+    font-weight: 650;
 }
 
-.table-of-contents__link--active {
-    font-weight: 700;
-}
-
-.menu__list-item:not(.menu__list-item-collapsible) > .menu__link {
-    padding-left: 1.5rem;
-}
-
-/* --- Pagination (prev/next at page bottom) --- */
 .pagination-nav__link {
-    border: 1px solid var(--aastro-border-strong);
-    border-radius: 8px;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    border-color: var(--aastro-line);
+    border-radius: .65rem;
 }
 
 .pagination-nav__link:hover {
+    background: var(--aastro-tinted);
     border-color: var(--ifm-color-primary);
-    background-color: #f7f9fb;
 }
 
-.pagination-nav__sublabel {
-    color: #6a7682;
-    font-size: 0.8rem;
+.footer {
+    --ifm-footer-background-color: #202b3e;
+    --ifm-footer-color: #cad8ee;
+    --ifm-footer-link-color: #f7f9ff;
+    --ifm-footer-link-hover-color: #fff;
+    --ifm-footer-title-color: #f7f9ff;
+    border-top: 1px solid #7792bb;
 }
 
-.pagination-nav__label {
-    font-weight: 700;
-    color: #0f141a;
+.footer .container {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 3fr;
+    column-gap: 2.5rem;
+}
+
+.footer__bottom {
+    order: -1;
+    text-align: left;
+}
+
+.footer__logo {
+    margin-block: 0;
+}
+
+.footer__bottom a:has(.footer__logo) {
+    opacity: .78;
+}
+
+.footer__bottom a:has(.footer__logo):is(:hover, :focus-visible) {
+    opacity: 1;
+}
+
+.footer__copyright,
+.footer__link-item {
+    font-size: .87rem;
+}
+
+.footer__title {
+    font-family: var(--ifm-heading-font-family);
+    letter-spacing: -.02em;
+}
+
+@media (min-width: 997px) {
+    .theme-doc-sidebar-container + main > .container {
+        padding-inline: clamp(1.65rem, 3vw, 3rem);
+    }
 }
 
 @media (max-width: 996px) {
-    .main-wrapper:has(.theme-doc-sidebar-container) .theme-doc-markdown {
-        padding: 0 1.5rem;
-    }
-
     .footer .container {
-        flex-direction: column;
-        gap: 2rem;
-    }
-
-    .footer__links {
-        margin-left: 0;
+        grid-template-columns: 1fr;
+        row-gap: 1.6rem;
     }
 }
 
-@media (max-width: 600px) {
-    .hero {
-        padding: 2.5rem 0 3.5rem;
+@media (max-width: 480px) {
+    :root {
+        --ifm-navbar-height: 3.75rem;
+    }
+
+    .navbar {
+        padding-inline: .75rem;
+    }
+
+    .theme-doc-markdown h1 {
+        font-size: 2.45rem;
+    }
+
+    .footer__links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 1rem;
+    }
+
+    .footer__links .col {
+        margin-bottom: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
     }
 }

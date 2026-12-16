@@ -1,88 +1,53 @@
-.docsSection {
-  padding: 4rem 0 5rem;
-  background: #ffffff;
-}
-
-.header {
-  margin-bottom: 2.5rem;
-}
-
-.header h2 {
-  font-size: 2rem;
-  font-weight: 800;
-  margin-bottom: 0.5rem;
-  letter-spacing: -0.01em;
-  color: #0f141a;
-}
-
-.header p {
-  font-size: 1rem;
-  color: #5b6573;
-  margin: 0;
+.heading {
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    margin-bottom: .95rem;
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem;
 }
 
 .card {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-
-  text-decoration: none !important;
-  color: inherit;
-
-  padding: 1.5rem;
-
-  background: #ffffff;
-  border: 1px solid #d5dbdb;
-  border-radius: 8px;
-
-  transition: border-color 0.15s ease;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--aastro-reference-border);
+    border-radius: .75rem;
+    background: var(--aastro-surface);
+    color: var(--ifm-font-color-base);
+    transition: background-color .15s, border-color .15s;
 }
 
 .card:hover {
-  border-color: #1A6FD4;
-}
-
-.cardContent {
-  flex: 1;
-  min-width: 0;
+    background: var(--aastro-selected);
+    border-color: var(--ifm-color-primary);
+    text-decoration: none;
 }
 
 .cardContent h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #0f141a;
+    font-size: 1.17rem;
+    margin: 0 0 .4rem;
 }
 
 .cardContent p {
-  margin: 0;
-  color: #5b6573;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  font-weight: 400;
+    color: var(--aastro-muted);
+    font-size: .9rem;
+    margin: 0;
 }
 
 .arrow {
-  color: #1A6FD4;
-  font-size: 1.1rem;
-  font-weight: 400;
-  flex-shrink: 0;
-  margin-top: 0.1rem;
+    color: var(--ifm-color-primary);
+    font-size: 1.15rem;
+    line-height: 1.2;
 }
 
-@media (max-width: 996px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .docsSection {
-    padding: 3rem 0 4rem;
-  }
+@media (max-width: 530px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
 }

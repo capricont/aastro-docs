@@ -1,4 +1,3 @@
-import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import styles from './styles.module.css';
 
@@ -15,7 +14,7 @@ const docs = [
     },
     {
         title: 'Metrics',
-        description: 'Metrics overview.',
+        description: 'Monitor request rates, latency, and upstream errors.',
         href: '/docs/metrics',
     },
     {
@@ -43,27 +42,19 @@ function DocCard({ title, description, href }) {
                 <p>{description}</p>
             </div>
 
-            <span className={styles.arrow}>→</span>
+            <span className={styles.arrow} aria-hidden="true">↗</span>
         </Link>
     );
 }
 
-export default function HomepageFeatures() {
+export default function HomepageFeatures({className}) {
     return (
-        <section className={clsx(styles.docsSection, 'homepage-features')}>
-            <div className="container">
-                <div className={styles.header}>
-                    <h2>Documentation</h2>
-                    <p>
-                        Everything you need to build, extend, and operate Aastro.
-                    </p>
-                </div>
-
-                <div className={styles.grid}>
-                    {docs.map((doc, idx) => (
-                        <DocCard key={idx} {...doc} />
-                    ))}
-                </div>
+        <section className={className} aria-labelledby="documentation-heading">
+            <h2 id="documentation-heading" className={styles.heading}>Documentation</h2>
+            <div className={styles.grid}>
+                {docs.map((doc) => (
+                    <DocCard key={doc.href} {...doc} />
+                ))}
             </div>
         </section>
     );

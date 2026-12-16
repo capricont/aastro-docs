@@ -51,8 +51,7 @@ failure.
 
 ## Testing Configuration
 
-`aastro -t` parses the configuration file, applies defaults, resolves environment substitutions, and validates the
-result. It does **not** start the server, bind ports, or connect to upstreams.
+`aastro -t` parses the configuration file, applies defaults, and validates the result. It does **not** start the server, bind ports, or connect to upstreams.
 
 ```bash
 $ aastro -t -c config.yaml
@@ -80,13 +79,13 @@ $ echo $?
 ## Dumping the Effective Configuration
 
 `aastro -T` performs the same validation as `-t`, then writes the **effective configuration** to stdout - the
-configuration as Aastro actually sees it after defaults are applied, environment variables are substituted, and includes
-are resolved.
+configuration as Aastro sees it after defaults are applied. Aastro reads a single YAML file. Render environment
+placeholders or combine separate config files before passing the result to Aastro.
 
 This is useful for:
 
 - Diffing the effective config between deploys
-- Verifying that environment substitution produced the expected values
+- Inspecting the defaults applied by Aastro
 - Snapshot-testing the configuration in a repository
 
 ```bash
@@ -95,14 +94,14 @@ aastro: configuration file config.yaml test is successful
 
 $ head -3 effective.yaml
 # configuration file config.yaml test is successful
-# aastro/v1.2.3 at 2026-05-26T14:30:00Z
+# aastro/v0.12.0 at 2026-11-29T14:30:00Z
 #
 ```
 
 Diagnostic output goes to stderr; the dump goes to stdout. This makes redirection clean:
 
 ```bash
-$ aastro -T -c config.yaml | yq '.gateway.flows[].path'
+$ aastro -T -c config.yaml | yq '.gateway.routing.flows[].path'
 ```
 
 :::info
@@ -115,16 +114,16 @@ The dumped configuration is valid input for Aastro - you can feed it back via `-
 
 ```bash
 $ aastro -v
-aastro/v1.2.3
+aastro/v0.12.0
 ```
 
-`aastro -V` prints the full build manifest, including the commit hash, build date, and Go runtime:
+`aastro -V` prints the full build manifest. This example shows the tagged v0.12.0 source; the current source checkout uses Go 1.26.12:
 
 ```bash
 $ aastro -V
-aastro version: aastro/v1.2.3
-built with:     go1.25.4 (linux/amd64)
-built at:       2026-05-26T14:30:00Z
+aastro version: aastro/v0.12.0
+built with:     go1.26.11 (linux/amd64)
+built at:       2026-11-29T14:30:00Z
 commit:         abc1234
 ```
 
@@ -136,13 +135,13 @@ The official image runs `aastro` as the entrypoint, so flags pass through direct
 
 ```bash
 # Start the daemon with a mounted config
-docker run -v $(pwd)/config.yaml:/etc/aastro/config.yaml capricont/aastro:1.2.3
+docker run -v "$(pwd)/config.yaml:/etc/aastro/config.yaml:ro" capricont/aastro:0.12.0
 
 # Test a config without starting the daemon
-docker run -v $(pwd)/config.yaml:/etc/aastro/config.yaml capricont/aastro:1.2.3 -t
+docker run -v "$(pwd)/config.yaml:/etc/aastro/config.yaml:ro" capricont/aastro:0.12.0 -t
 
 # Check the installed version
-docker run --rm capricont/aastro:1.2.3 -V
+docker run --rm capricont/aastro:0.12.0 -V
 ```
 
 ## Signals

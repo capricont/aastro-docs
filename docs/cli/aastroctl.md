@@ -22,19 +22,21 @@ aastroctl <command> [flags]
 |------------------|---------------------------------------------------------------|
 | `plugin init`    | Generate a new plugin or middleware skeleton              |
 | `openapi export` | Generate an OpenAPI document from a gateway configuration |
+| `openapi import` | Generate a gateway configuration from an OpenAPI document |
+| `completion` | Generate shell completions |
 | `help`           | Show help for any command (also available via `--help`)   |
 
 ## Global Flags
 
 | Long        | Description                               |
 |-------------|----------------------------------------------|
-| `--version` | Print version with build details and exit |
-| `--help`    | Print help and exit                       |
+| `-v`, `--version` | Print version with build details and exit |
+| `-h`, `--help`    | Print help and exit                       |
 
 ## `aastroctl plugin init`
 
-Generates a starter `.go` file for a new plugin or middleware. The generated code compiles as-is - you can run
-`go build -buildmode=plugin` on it immediately and load the resulting `.so` into Aastro.
+Generates a starter `.go` file for a new plugin or middleware. Before building the `.so`, put the file in a Go
+module with the matching Aastro SDK dependency and use the toolchain and flags from the [build guide](../plugin-development#building-the-so-file).
 
 ```
 aastroctl plugin init --type=<type> --name=<name> [flags]
@@ -93,7 +95,7 @@ aastroctl openapi export [flags]
 | `--server`      |       | no            | Server URL for `servers[]`; repeat the flag for multiple entries  |
 | `--title`       |       | service name  | `info.title`                                                      |
 | `--api-version` |       | `0.0.0`       | `info.version`                                                    |
-| `--extensions`  |       | off           | Embed `x-aastro` snapshots of each flow for future config import  |
+| `--extensions`  |       | off           | Embed supported per-flow settings in `x-aastro` for import  |
 
 **Examples:**
 
@@ -119,10 +121,9 @@ aastroctl openapi export -c config.yaml \
 
 ## `aastroctl openapi import`
 
-Generates a gateway configuration from an OpenAPI 3.x document - the inverse of `openapi export`. Documents produced by
-`openapi export --extensions` are reconstructed losslessly; foreign documents are scaffolded into a working starting
-point. The generated configuration is validated before it is written, so `import` never emits a config the gateway
-would reject.
+Generates a gateway configuration from an OpenAPI 3.x document. With `x-aastro` extensions, the importer restores the
+settings recorded in the document. For other documents it scaffolds a starting point. Import checks the generated YAML
+with the gateway's configuration validator before writing it. Review the result and its warnings before deploying.
 
 ```bash
 aastroctl openapi import -i <document> [flags]
@@ -159,14 +160,13 @@ aastroctl openapi import -i petstore.yaml --default-host https://backend.interna
 aastroctl openapi import -i events-api.yaml --mode streaming -o aastro.yaml
 ```
 
-### Lossless Import vs. Scaffolding
+### Import with Extensions and Scaffolding
 
 The command has two modes of operation, chosen automatically per operation:
 
-- **Lossless reconstruction** - operations carrying an `x-aastro` extension (written by `openapi export --extensions`)
-  are restored in full: flows, aggregation, upstreams, per-upstream `policy`, and `transport`. Fields left at their
-  gateway defaults are omitted from the result, so the output is minimal and reads like a hand-written config rather
-  than an exhaustive dump.
+- **Reconstruction from extensions** - operations carrying an `x-aastro` extension (written by
+  `openapi export --extensions`) restore the recorded flow, aggregation, upstream, policy, and transport settings.
+  Fields that use gateway defaults may be omitted from the output.
 - **Scaffolding** - operations without the extension (any third-party document) become single-upstream flows. Path
   parameters, and the query and header parameters declared on the operation, are turned into `forward_params`,
   `forward_queries`, and `forward_headers`. The upstream host comes from `--default-host`, then `servers[0]`, then a
@@ -181,9 +181,12 @@ Some inputs are inferred rather than restored:
 
 ### What Is Not Restored
 
-Secrets and credentials never appear in an OpenAPI document, so they cannot be reconstructed. Where the input signals
-that something was configured, `import` emits a warning instead of guessing:
+Keep the original YAML as the source of truth. Extensions omit some per-flow and gateway-level settings:
 
+- **Request-body settings** - `request_body.max_size` and `request_body.memory_limit` revert to gateway defaults.
+  Reapply custom limits and disk buffering settings before deploying.
+- **Gateway settings** - server and admin ports come from the import flags or their defaults. Review listener settings,
+  server TLS, observability, and other gateway-wide settings from the source YAML.
 - **Plugin and middleware configurations** - only their names survive in `x-aastro`. Each is reported so you can
   re-add its config block manually.
 - **TLS material** - an upstream that used TLS is restored with `tls.enabled: true` and system roots, and a warning
@@ -192,15 +195,11 @@ that something was configured, `import` emits a warning instead of guessing:
 - **Auth requirements** in foreign documents - a `security` requirement on an operation becomes a warning to configure
   the `auth` middleware.
 
-Warnings go to stderr; the configuration goes to stdout, so redirection stays clean:
+Warnings go to stderr. With `-o -` the configuration goes to stdout. With a file path it goes to that file:
 
 ```bash
 aastroctl openapi import -i openapi.yaml -o aastro.yaml 2> import-warnings.log
 ```
-
-Round-tripping a config through `export --extensions` and back is stable: the topology is reconstructed exactly.
-Plugin and middleware config blocks are the only parts that need re-adding by hand, because their contents are never
-written to the spec.
 
 :::tip
 The generated configuration is intentionally minimal - fields at their gateway defaults are omitted and re-applied on

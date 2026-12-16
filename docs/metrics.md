@@ -32,7 +32,7 @@ gateway:
 | `metrics.otlp.insecure` | bool     | `false` | Disable TLS for the OTLP connection            |
 | `metrics.otlp.interval` | duration | `60s`   | How often to push metrics to the OTLP endpoint |
 
-When using `exporter: prometheus`, the `/metrics` endpoint is served on the **admin port** (`server.admin_port`), not the data port. This means Prometheus can scrape Aastro over plain HTTP without needing a client certificate, even when the data port enforces mTLS. The admin port binds to `127.0.0.1` by default - see the [Server configuration](configuration/server-admin#server) for details on exposing it to an external scraper.
+When using `exporter: prometheus`, the `/metrics` endpoint is served on the **admin port** (`gateway.admin.port`), not the data port. This means Prometheus can scrape Aastro over plain HTTP without needing a client certificate, even when the data port enforces mTLS. The admin port binds to `127.0.0.1` by default - see the [Admin listener configuration](configuration/server-admin#admin) for details on exposing it to an external scraper.
 
 When using `exporter: otlp`, no HTTP endpoint is exposed - metrics are pushed on the configured interval.
 
@@ -82,7 +82,7 @@ The `kind` label on `aastro_upstream_errors_total` reflects the internal error c
 |---------------------|-----------------------------------------------------|
 | `too_many_requests` | Rate limiter rejected the request                   |
 | `no_matched_flow`   | No flow matched the request path or method          |
-| `body_too_large`    | Request body exceeded the gateway-wide limit (5 MB) |
+| `body_too_large`    | Non-streaming request body exceeded the flow’s `request_body.max_size` (default `5MiB`) |
 
 ## Grafana
 
@@ -95,7 +95,7 @@ aastro → [OTLP HTTP] → OTel Collector → [remote_write] → Prometheus ← 
 The OTel Collector receives metrics from aastro, transforms them, and pushes to Prometheus via `remote_write`. Prometheus
 must be started with `--web.enable-remote-write-receiver`.
 
-When using `exporter: prometheus`, Prometheus scrapes aastro directly - no Collector needed. Point the scrape target at the admin port (`server.admin_port`).
+When using `exporter: prometheus`, Prometheus scrapes aastro directly - no Collector needed. Point the scrape target at the admin port (`gateway.admin.port`).
 
 ### Recommended Panels
 

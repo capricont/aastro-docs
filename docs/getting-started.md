@@ -9,19 +9,24 @@ slug: /getting-started
 
 ## Requirements
 
-- Go 1.22+ (for building from source)
+- Go 1.26.12 and a C toolchain to build the current source checkout. When building plugins for an existing binary,
+  use the exact Go version reported by `aastro -V`.
 - Docker (for container deployment)
 
 ## Install via Docker
 
+For a runnable demo with two stub upstreams, see the [Docker Compose fan-out example](https://github.com/capricont/aastro#try-fan-out-with-docker-compose).
+
+To run the gateway with your own upstream, save the minimal configuration below as `config.yaml` and replace `http://your-service.local` with a host reachable from the container. For Docker, uncomment `bind_addr: 0.0.0.0` under `gateway.admin` in the config below so Docker can forward the admin port to host loopback.
+
 ```bash
-docker pull capricont/aastro:latest
+docker pull capricont/aastro:0.12.0
 
 docker run \
   -p 7805:7805 \
-  -v $(pwd)/config.yaml:/etc/aastro/config.yaml \
-  -e AASTRO_CONFIG=/etc/aastro/config.yaml \
-  capricont/aastro:latest
+  -p 127.0.0.1:7806:7806 \
+  -v "$(pwd)/config.yaml:/etc/aastro/config.yaml:ro" \
+  capricont/aastro:0.12.0
 ```
 
 ## Build from Source
@@ -30,9 +35,9 @@ docker run \
 git clone https://github.com/capricont/aastro.git
 cd aastro
 
-make all GOOS=linux GOARCH=amd64
+make all GOOS="$(go env GOOS)" GOARCH="$(go env GOARCH)"
 
-./bin/aastro -c /path/to/config.yaml
+./.bin/aastro -c /path/to/config.yaml
 ```
 
 ## Minimal Configuration
@@ -46,6 +51,7 @@ gateway:
     timeout: 10s
   admin:
     port: 7806
+    # bind_addr: 0.0.0.0  # Uncomment for the Docker command above.
   routing:
     flows:
       - path: /api/hello
@@ -75,9 +81,9 @@ curl http://localhost:7805/api/hello
 
 ## Health Check
 
-Aastro exposes a built-in health endpoint. The `__` prefix avoids conflicts with user-defined flow paths.
+Aastro serves `/__health` on the admin listener, which binds to `127.0.0.1` by default. The configuration above uses admin port `7806`. The Docker command publishes that port on host loopback.
 
 ```bash
-curl http://localhost:7805/__health
+curl -i http://127.0.0.1:7806/__health
 # → 200 OK
 ```

@@ -12,18 +12,17 @@ gateway itself, or an upstream, produced the response:
 
 | Flow shape | On success / partial success | On a gateway-side failure |
 |---|---|---|
-| **Single upstream** (proxy mode) | Forwarded **as-is** | [Problem Details](#problem-details) |
+| **Single upstream** (proxy mode) | Upstream status and buffered body | [Problem Details](#problem-details) |
 | **Multiple upstreams** (aggregating) | Aggregated data, no wrapper | [Problem Details](#problem-details) |
-| **`streaming: true`** | Streamed **as-is** | Problem Details, only before the first byte - see [Streaming & SSE](streaming) |
+| **`streaming: true`** | Upstream status and streamed body | Problem Details, before response headers or body are written - see [Streaming & SSE](streaming) |
 
 A client only ever unwraps something gateway-shaped when there is no upstream data to report at all: every upstream
 failed, or the request was rejected before reaching one (rate limit, payload too large, a plugin error, auth
 rejection). That shape is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details document, not a
 bespoke envelope.
 
-For a single-upstream flow, "forwarded as-is" covers the upstream's status, headers, and body verbatim - including a
-3xx or 4xx. For a multi-upstream flow, "aggregated data" is the `merge`/`array`/`namespace` result itself, with
-nothing wrapping it. Both are detailed below.
+A non-streaming single-upstream flow preserves the upstream status and buffers the body without a gateway
+envelope. A multi-upstream flow returns the `merge`, `array`, or `namespace` result itself.
 
 ## Multi-Upstream (Aggregating) Flows
 
@@ -34,9 +33,8 @@ A flow with more than one upstream fans out to all of them and combines the resu
   `merge`/`array`/`namespace` output, nothing wrapping it.
 - **Partial success** - `aggregation.best_effort: true` and at least one upstream failed, but at least one
   succeeded - returns `206 Partial Content`. The body has the **same shape** as the 200 case, built only from the
-  upstreams that succeeded. Which upstreams failed, and why, moves to the `X-Partial-Errors` response header (one
-  value per failure) instead of a body field - a client never has to branch on response shape depending on whether
-  every upstream happened to succeed.
+  upstreams that succeeded. The `X-Partial-Errors` response header contains one error code per failure. It does not
+  contain upstream names. Clients parse the body using the same aggregation format as for a full success.
 - **Full failure** - `best_effort: false` and any upstream failed, or `best_effort: true` and *every* upstream
   failed - returns a [Problem Details](#problem-details) document. There is no data to return. The status is usually
   `502`, with one exception: if every *failed* upstream answered with its own 4xx and they all agree on the exact
@@ -66,23 +64,23 @@ for a single-upstream one (below) - it is classified as an aggregation failure (
 A flow with exactly one upstream never reaches the aggregator - it has nothing to aggregate. Instead it is dispatched
 through its own proxy path, and the response it returns depends on what the upstream did:
 
-- **The upstream answered** - with a success, a redirect, or a client error (2xx, 3xx, or 4xx) - its status, headers,
-  and body are forwarded to the client **exactly as received**. This includes bodies that aren't valid JSON: a 4xx
-  HTML error page from the upstream reaches the client as HTML, not translated into a gateway error. `X-Request-ID`
-  and `X-Request-Fingerprint` are still added to the response headers, and `Content-Type` still defaults to
-  `application/json; charset=utf-8` if the upstream didn't set one - but there is no gateway wrapping of any kind.
+- **The upstream answered** with 2xx, 3xx, or 4xx. Aastro preserves that status and buffers the body without a
+  JSON envelope, so an upstream HTML error page can reach the client as HTML. Aastro filters hop-by-hop and
+  blacklisted headers, adds `X-Request-ID` and `X-Request-Fingerprint`, and supplies
+  `application/json; charset=utf-8` if `Content-Type` is missing. Configured response plugins and middleware can
+  transform the result.
 - **The gateway itself failed the request** - the upstream was unreachable, timed out, returned a 5xx, or the
   response failed a gateway policy check (e.g. `require_body`) - a [Problem Details](#problem-details) document is
   returned instead, using the [status codes](#http-status-codes) and [error codes](#error-codes) below. There is no
   upstream body worth forwarding in this case.
-- `413 Request Entity Too Large` is still returned before the upstream is ever called, same as for any other flow.
+- For non-streaming flows, exceeding [`request_body.max_size`](configuration/routing-flows#request-body) returns `413` before an upstream call.
 
 This is a deliberate difference from a multi-upstream flow, where every outcome - including a single failed
 upstream - is reported through aggregation. A single-upstream flow acts as a transparent proxy for anything the
 upstream actually answers with; only a genuine gateway-side failure is translated into a gateway error.
 
 A `streaming: true` flow (necessarily single-upstream) goes further: it never buffers the body, so it can't fall back
-to Problem Details once bytes have started reaching the client. See [Streaming & SSE](streaming) for that narrower
+to Problem Details after writing response headers or body. See [Streaming & SSE](streaming) for that narrower
 case.
 
 ## Problem Details
@@ -118,14 +116,15 @@ machine-readable discriminator instead - a closed, generic enum that says nothin
 
 | Status | Condition |
 |---|---|
-| `200 OK` | Single-upstream flow: the upstream answered 2xx. Multi-upstream flow: every upstream succeeded |
+| `2xx` | Single-upstream proxy flow: the upstream's exact success status, such as `200`, `201`, or `204` |
+| `200 OK` | Multi-upstream flow: every upstream succeeded |
 | `206 Partial Content` | Multi-upstream flow with `best_effort: true`: at least one upstream failed but at least one succeeded |
 | `3xx` | Single-upstream flow only: the upstream's own redirect status, forwarded verbatim |
 | `4xx` | Single-upstream flow: the upstream's own client-error status, forwarded verbatim. Multi-upstream flow: only on a full failure where every failed upstream agreed on the same 4xx - see [above](#multi-upstream-aggregating-flows) |
 | `401 Unauthorized` | Auth middleware rejected the request before it reached a flow |
 | `404 Not Found` | No flow matched the request path or method. Response is plain text, not a Problem Details document |
 | `409 Conflict` | `on_conflict: error` policy triggered by a key collision during merge aggregation |
-| `413 Request Entity Too Large` | Request body exceeded the gateway limit (5 MB) |
+| `413 Request Entity Too Large` | A non-streaming request exceeded the flow’s `request_body.max_size` (default `5MiB`) |
 | `429 Too Many Requests` | Rate limiter rejected the request |
 | `500 Internal Server Error` | Internal gateway error |
 | `502 Bad Gateway` | The default gateway-side failure status: an upstream was unreachable, timed out, or returned a 5xx, or (multi-upstream) failed upstreams disagreed on status |
@@ -140,7 +139,7 @@ with the highest priority to determine the status code and `title`. The full set
 |---|---|---|
 | `RATE_LIMIT_EXCEEDED` | 429 | Request rejected by the rate limiter |
 | `UNAUTHORIZED` | 401 | Rejected by the `auth` middleware - missing, malformed, or invalid credentials |
-| `PAYLOAD_TOO_LARGE` | 413 | Request body exceeded the 5 MB gateway limit |
+| `PAYLOAD_TOO_LARGE` | 413 | A non-streaming request exceeded the flow’s `request_body.max_size` (default `5MiB`) |
 | `UPSTREAM_UNAVAILABLE` | 502 | Upstream timed out, refused connection, or circuit breaker is open |
 | `UPSTREAM_ERROR` | 502 | Upstream returned HTTP 5xx |
 | `UPSTREAM_CLIENT_ERROR` | 502 | A multi-upstream flow: an upstream returned HTTP 4xx. (For a single-upstream flow this status is forwarded to the client directly instead - see [Single-Upstream Flows](#single-upstream-flows-proxy-mode)) |
@@ -157,7 +156,7 @@ with the highest priority to determine the status code and `title`. The full set
 |---|---|---|
 | `X-Request-ID` | Reached an upstream | Reuses the incoming `X-Request-ID` request header if the client sent one; otherwise a new lowercase UUIDv7 is generated |
 | `X-Request-Fingerprint` | Reached an upstream | 16-char hex hash of method, route template, header names, and query parameter names |
-| `X-Partial-Errors` | Multi-upstream `206` | One value per failed upstream (an [error code](#error-codes)). Repeated when more than one upstream failed |
+| `X-Partial-Errors` | Multi-upstream `206` | One [error code](#error-codes) per failure, with no upstream names. Repeated when more than one upstream failed |
 
 ```
 X-Request-ID: 018f4a2b-7c3d-7e4f-a5b6-c7d8e9f0a1b2

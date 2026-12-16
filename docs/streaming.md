@@ -39,7 +39,7 @@ flows:
 | Constraint | Details |
 |---|---|
 | Exactly one upstream | Streaming does not support fan-out. Configuration validation rejects flows with multiple upstreams |
-| `aggregation` not required | The `aggregation` block is ignored and may be omitted when `streaming: true` |
+| `aggregation` optional | Omit `aggregation`. A supplied block is validated as usual but has no effect at runtime |
 | Request plugins run | Plugins with `PluginTypeRequest` execute normally before the upstream call |
 | Response plugins do not run | The response body is already streaming by the time response plugins would execute |
 
@@ -47,15 +47,18 @@ flows:
 
 The streaming pipeline differs from the standard flow in several ways:
 
-**No body buffering.** The standard pipeline reads the entire request body into memory (`io.ReadAll`) before dispatching to upstreams. In streaming mode, the original request body is passed as a stream directly to the upstream - `ContentLength` and `TransferEncoding` are forwarded as-is.
+**No gateway body buffering.** For non-streaming flows, Aastro buffers the request body in memory or spills it to
+disk when a [memory limit](configuration/routing-flows#request-body) is configured. The streaming proxy passes the
+request body directly to the upstream, bypassing those per-flow size and buffering settings. It copies the
+request's content length and transfer-encoding metadata to the outgoing request.
 
 **Chunked streaming.** The upstream response body is copied to the client in 16 KiB chunks. After each chunk is written, `Flush()` is called if the underlying `ResponseWriter` supports it. This ensures events reach the client immediately rather than accumulating in a buffer.
 
-**Content-Length removed.** Even if the upstream sets `Content-Length`, it is stripped before writing the response headers. A streaming response has no known final size, and a `Content-Length` that contradicts the actual body length would confuse clients and intermediate proxies.
+**Content-Length removed.** The streaming proxy removes upstream `Content-Length` before writing response headers. The downstream HTTP server handles framing.
 
 **Hop-by-hop headers stripped.** `Connection`, `Transfer-Encoding`, `Keep-Alive`, `TE`, `Upgrade`, and other hop-by-hop headers are removed from the upstream response before forwarding to the client. All other upstream headers - including `Content-Type`, `Cache-Control`, and `X-Accel-Buffering` - are forwarded verbatim.
 
-**Double-write protection.** A `trackingWriter` wrapper tracks whether `WriteHeader` or `Write` have already been called. If the upstream errors _after_ partially writing the response, Aastro skips the fallback Problem Details response described below - headers are already sent and the connection state cannot be rolled back.
+**Double-write protection.** A `trackingWriter` wrapper tracks whether `WriteHeader` or `Write` have already been called. If the upstream errors after the response headers or body have been written, Aastro skips the fallback Problem Details response described below - headers are already sent and the connection state cannot be rolled back.
 
 ## SSE-Specific Considerations
 
@@ -66,7 +69,8 @@ Content-Type: text/event-stream
 Cache-Control: no-cache
 ```
 
-`Cache-Control: no-cache` signals to intermediate proxies (nginx, CDN layers) that they should not buffer the response. Without it, some proxies will accumulate the body before forwarding, breaking the streaming behaviour entirely.
+`Cache-Control: no-cache` asks caches to revalidate before reuse. Configure proxy buffering separately so events can
+reach the client incrementally.
 
 If aastro runs behind nginx, the upstream should also set:
 
@@ -84,18 +88,20 @@ forward_headers: ["Last-Event-ID"]
 
 ## Response Format
 
-A streaming upstream's status code, headers, and body are forwarded to the client verbatim, chunk by chunk, with no
-gateway wrapping of any kind - neither `X-Request-ID` nor `X-Request-Fingerprint` is added, unlike every other flow
-shape (see [Response Headers](response-format#response-headers)).
+The streaming proxy forwards the upstream status and streams the body without an envelope. It removes hop-by-hop
+headers and `Content-Length`. It does not add `X-Request-ID` or `X-Request-Fingerprint`. See
+[Response Headers](response-format#response-headers).
 
 If the upstream call fails *before anything has been written to the client* - connection refused, DNS failure, the
 call erroring out immediately - Aastro falls back to a `502` [Problem Details](response-format#problem-details)
-response (`UPSTREAM_UNAVAILABLE`). Once the first byte has reached the client, that fallback is no longer possible
+response (`UPSTREAM_UNAVAILABLE`). Once response headers or body have been written, that fallback is no longer possible
 (see Double-write protection above): the connection simply ends, and the client has to treat a truncated body as a
 failure on its own.
 
-## No Timeout
+## Timeouts
 
-The standard upstream `timeout` field is not applied in streaming mode - the connection lives as long as the upstream keeps it open or the client disconnects. If the client disconnects, the request context is cancelled and `streamCopy` returns immediately, releasing all resources.
+The per-upstream `timeout` does not apply to streaming. Aastro attempts to clear the data listener's read and write
+deadlines for the stream. Transport timeouts and any deadlines imposed by the upstream, client, or intermediate
+proxies can still apply. A client disconnect cancels the request context.
 
 To protect against abandoned upstream connections, rely on the upstream service's own keep-alive and idle timeout settings.

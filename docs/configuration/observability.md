@@ -43,7 +43,7 @@ gateway:
 | `tracing.sampling_ratio` | float    | false      | `1.0`   | Fraction of traces to sample, between `0` and `1` |
 | `tracing.otlp.endpoint`  | string   | if enabled | -       | OTLP HTTP endpoint for trace export               |
 | `tracing.otlp.insecure`  | bool     | false      | `false` | Disable TLS for the OTLP connection               |
-| `tracing.otlp.interval`  | duration | false      | `60s`   | Batch span export interval                        |
+| `tracing.otlp.interval`  | duration | false      | `5s`    | Maximum wait to flush a non-full span batch        |
 
 **Metrics:** with `exporter: prometheus`, the `/metrics` endpoint is served on the **admin port**, not the data
 port. This means Prometheus does not need a client certificate even when the data port enforces mTLS. With
@@ -56,7 +56,7 @@ Aastro itself exports spans. This preserves distributed tracing context across d
 exporter yet.
 
 :::tip
-`sampling_ratio: 1.0` exports every trace, which is fine for low-traffic services and indispensable during debugging,
+`sampling_ratio: 1.0` samples every new root trace, which is fine for low-traffic services and indispensable during debugging,
 but expensive at scale. For high-RPS production deployments consider `0.01` to `0.1` (1-10% sampling). Span data
 volume scales linearly with this value.
 :::

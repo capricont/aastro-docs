@@ -33,6 +33,8 @@ gateway:
 | `port`               | int      | true          | -       | Data port for API traffic                                                     |
 | `timeout`            | duration | false         | `5s`    | Read and write timeout for the data port                                      |
 | `header_timeout`     | duration | false         | `5s`    | Maximum time to read request headers. Defends against Slowloris-style attacks |
+| `http2`              | string   | false         | `auto`  | `auto`, `on`, or `off`. See HTTP/2 below |
+| `temp_dir`           | string   | false         | `/tmp`  | Directory for [request-body files](routing-flows#request-body). The gateway process needs write access |
 | `tls.enabled`        | bool     | false         | `false` | Enable TLS on the data port                                                   |
 | `tls.cert_file`      | string   | if enabled    | -       | Path to the server certificate (PEM)                                          |
 | `tls.key_file`       | string   | if enabled    | -       | Path to the server private key (PEM)                                          |
@@ -40,9 +42,11 @@ gateway:
 | `tls.client_auth`    | string   | false         | `none`  | Client certificate policy: `none`, `optional`, or `require`                   |
 | `tls.client_ca_file` | string   | if not `none` | -       | CA bundle used to verify client certificates                                  |
 
-**Timeout:** `timeout` applies per request to reading the body and writing the response. For streaming flows
-with long-lived connections (SSE, chunked transfer), set a high value or rely on upstream-side timeouts. Admin-side
-timeouts are configured independently - see [Admin](#admin).
+**Timeout:** `timeout` sets the data listener's read and write timeouts. For a streaming request Aastro attempts
+to clear both deadlines before proxying. Admin-side timeouts are configured independently under [Admin](#admin).
+
+**HTTP/2:** `auto` negotiates HTTP/2 over TLS and uses HTTP/1.1 without TLS. `on` requires `tls.enabled: true` and
+permits HTTP/2 negotiation just like `auto` with TLS. `off` forces HTTP/1.1. Cleartext HTTP/2 (h2c) is unsupported.
 
 **header_timeout:** unlike `timeout`, this only covers reading request headers. It primarily protects against
 Slowloris attacks, which open many connections and dribble headers slowly to exhaust the server. The admin port has its
@@ -134,15 +138,15 @@ gateway:
 | Field            | Type     | Required | Default     | Description                                                                                      |
 |------------------|----------|----------|-------------|--------------------------------------------------------------------------------------------------|
 | `port`           | int      | true     | -           | Admin port. Must differ from `server.port`                                                       |
-| `bind_addr`      | string   | false    | `127.0.0.1` | Bind address for the admin port. Use `0.0.0.0` only when Prometheus runs outside the pod network |
+| `bind_addr`      | string   | false    | `127.0.0.1` | Bind address for the admin port. Use `0.0.0.0` when a client must reach the listener via the container or Pod IP |
 | `timeout`        | duration | false    | `5m`        | Read and write timeout for the admin port. Generous default accommodates long pprof captures     |
 | `header_timeout` | duration | false    | `5s`        | Maximum time to read request headers on the admin port                                           |
 | `enable_pprof`   | bool     | false    | `false`     | Expose Go pprof endpoints under `/debug/pprof/`                                                  |
 
-**Bind address:** binding to `127.0.0.1` means admin endpoints are reachable only from within the container/pod.
-kubelet probes, in-cluster Prometheus, and local pprof clients all work fine - they share the network namespace. If you
-need to scrape from outside (e.g. external Prometheus), set `bind_addr: 0.0.0.0` deliberately and ensure your network
-policy treats this port as internal.
+**Bind address:** the default `127.0.0.1` is reachable from clients in the same network namespace. Kubelet HTTP
+probes target the Pod IP by default, and Prometheus in a separate Pod also needs an address reachable over the network.
+For these cases, bind to the Pod IP or to `0.0.0.0` and restrict access to the admin port. See the
+[Kubernetes HTTP probe reference](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/#HTTPGetAction).
 
 **Timeout:** the 5-minute default is sized for `pprof.Profile` and `pprof.Trace`, which hold the connection open
 for the entire sampling duration (default 30s, but often longer for production diagnostics). Health probes and metrics
@@ -166,11 +170,22 @@ Both endpoints return `application/json` and require no configuration.
 
 `/__health` is meant for *liveness* - its only job is to confirm the process is alive.
 It does not check dependencies, because a failing dependency does not get better by restarting the gateway. `/__ready`
-is meant for *readiness* - its job is to gate inbound traffic. During graceful shutdown, `/__ready` returns `503`
-*before* the data port stops accepting connections, giving Kubernetes time to remove the pod from the service endpoints.
-This prevents in-flight requests from being dropped during rolling deployments.
+is meant for *readiness*. When shutdown starts, Aastro marks the process as unready and immediately begins draining
+the data listener. The readiness endpoint returns `503` while the admin listener is still serving. Aastro does not wait
+for Kubernetes to observe the readiness change before it starts draining.
 
-**Kubernetes example:**
+### Kubernetes Probes
+
+Set the admin listener in the Aastro configuration:
+
+```yaml
+gateway:
+  admin:
+    port: 9090
+    bind_addr: 0.0.0.0
+```
+
+Set the probes in the Kubernetes container spec:
 
 ```yaml
 livenessProbe:

@@ -15,7 +15,7 @@ Aastro can be extended with custom plugins and middlewares compiled as Go shared
 ## Requirements
 
 - Go version from `aastro -V`
-- The plugin must be compiled with the **exact same Go version** as the gateway binary. A mismatch causes a panic at startup.
+- The plugin must be compiled with the **exact same Go version** as the gateway binary. A mismatch can prevent the plugin from loading and cause startup to fail.
 - Import `github.com/capricont/aastro/sdk` - this is the only dependency required.
 
 ## Writing a Plugin
@@ -84,7 +84,6 @@ import (
     "encoding/json"
     "fmt"
     "io"
-    "net/http"
 
     "github.com/capricont/aastro/sdk"
 )
@@ -131,7 +130,7 @@ func (p *wrapPlugin) Execute(ctx sdk.Context) error {
 }
 ```
 
-### sdk.Context
+### Context
 
 `sdk.Context` is the per-request context passed to every plugin:
 
@@ -216,14 +215,14 @@ func (m *loggerMiddleware) Handler(next http.Handler) http.Handler {
 
 ## Building the .so File
 
-Both plugins and middlewares are compiled with `-buildmode=plugin`:
+Run the command for your extension from its module directory after running `go mod tidy`:
 
 ```bash
 # Plugin
-go build -buildmode=plugin -o myplugin.so ./myplugin
+CGO_ENABLED=1 go build -buildmode=plugin -trimpath -o myplugin.so .
 
 # Middleware
-go build -buildmode=plugin -o mymiddleware.so ./mymiddleware
+CGO_ENABLED=1 go build -buildmode=plugin -trimpath -o mymiddleware.so .
 ```
 
 The exported entry point must be named exactly `NewPlugin` for plugins and `NewMiddleware` for middlewares. Aastro looks up these symbols by name at load time. Note that `-buildmode=plugin` is only supported on Linux and macOS - Windows is not supported.
@@ -239,17 +238,28 @@ myplugin/
 └── Makefile
 ```
 
-`go.mod` must declare `package main` is fine - the binary is never run directly.
-
-The `go.mod` should reference the same `github.com/capricont/aastro/sdk` version as the gateway:
+The plugin source declares `package main` and imports `github.com/capricont/aastro/sdk`. The SDK belongs to the root `github.com/capricont/aastro` module, so pin that module to the gateway release. For the tagged Aastro v0.12.0 source, which declares Go 1.26.11:
 
 ```go
 module github.com/yourname/myplugin
 
-go 1.25.4
+go 1.26.11
 
-require github.com/capricont/aastro/sdk v0.3.0
+require github.com/capricont/aastro v0.12.0
 ```
+
+The current source checkout declares Go 1.26.12. If your gateway was built from an untagged checkout, set the
+plugin module's Go version to the version shown by `aastro -V` and use the exact gateway revision. For example, from
+the plugin module, point the SDK dependency at the same local checkout you used to build the gateway:
+
+```bash
+go mod edit -go=1.26.12
+go mod edit -replace github.com/capricont/aastro=/path/to/aastro
+go mod tidy
+```
+
+Use matching shared dependency versions and compatible build flags for the gateway and the plugin. To generate a
+starting source file, see [`aastroctl plugin init`](cli/aastroctl#aastroctl-plugin-init).
 
 ## Registering in Configuration
 

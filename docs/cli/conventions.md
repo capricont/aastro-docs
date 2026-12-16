@@ -40,5 +40,4 @@ The value-taking flag (`-c` here) must come last in the group; its argument foll
 |-----------------|----------|---------------------------------------------|
 | `AASTRO_CONFIG` | `aastro` | Default config path (overridden by `-c`) |
 
-Additional environment variables for configuration values themselves are documented
-under [Configuration](../configuration).
+`AASTRO_CONFIG` selects the file. Aastro does not expand environment placeholders within its YAML values.
