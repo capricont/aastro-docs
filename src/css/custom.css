@@ -246,9 +246,62 @@ h4 {
 }
 
 .theme-code-block,
-.markdown table {
+.markdown table,
+.theme-doc-markdown .theme-admonition {
     border: 1px solid var(--aastro-reference-border);
     border-radius: var(--aastro-reference-radius);
+}
+
+.theme-doc-markdown .theme-admonition {
+    --ifm-alert-foreground-color: var(--aastro-admonition-accent, var(--aastro-muted));
+    --ifm-code-background: var(--aastro-tinted);
+    --ifm-link-color: var(--ifm-color-primary);
+    --ifm-link-hover-color: var(--ifm-color-primary-dark);
+
+    overflow: hidden;
+    background: var(--aastro-surface);
+    box-shadow: none;
+    color: var(--ifm-font-color-base);
+    padding: 0;
+}
+
+.theme-admonition-info {
+    --aastro-admonition-accent: var(--ifm-color-primary);
+}
+
+.theme-admonition-warning {
+    --aastro-admonition-accent: #835200;
+}
+
+[data-theme='dark'] .theme-admonition-warning {
+    --aastro-admonition-accent: #ffcd7b;
+}
+
+.theme-doc-markdown .theme-admonition > [class^='admonitionHeading_'] {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 0;
+    padding: .6rem .9rem;
+    border-bottom: 1px solid var(--aastro-line);
+    background: var(--aastro-tinted);
+    color: var(--ifm-alert-foreground-color);
+    font-size: .78rem;
+    letter-spacing: .04em;
+}
+
+.theme-admonition > [class^='admonitionHeading_'] > span {
+    display: inline-flex;
+    margin: 0;
+}
+
+.theme-admonition > [class^='admonitionHeading_'] svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.theme-doc-markdown .theme-admonition > [class^='admonitionContent_'] {
+    padding: .75rem .9rem;
 }
 
 .theme-code-block {

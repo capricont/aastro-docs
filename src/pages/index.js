@@ -24,8 +24,10 @@ export default function Home() {
                                 Aastro is an extensible gateway written in Go.
                             </p>
                             <div className={styles.actions}>
-                                <Link className={styles.primary} to="/docs/getting-started">
-                                    Get started <span aria-hidden="true">→</span>
+                                <Link
+                                    className={styles.primary}
+                                    href="https://hub.docker.com/r/capricont/aastro">
+                                    Docker image <IconExternalLink/>
                                 </Link>
                                 <Link
                                     className={styles.secondary}

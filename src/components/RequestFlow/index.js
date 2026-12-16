@@ -42,7 +42,7 @@ function UpstreamNode({name, online, y}) {
     );
 }
 
-function FlowScenario({scenario, logo}) {
+function FlowScenario({scenario, lightLogo, darkLogo}) {
     const {id, title, status, result, profileOnline, ordersOnline, description} = scenario;
     const outboundMarker = `${id}-request-arrow`;
     const inboundMarker = `${id}-response-arrow`;
@@ -96,7 +96,8 @@ function FlowScenario({scenario, logo}) {
                 <rect className={styles.node} x="12" y="41" width="80" height="40" rx="9"/>
                 <text x="52" y="61">Client</text>
                 <rect className={styles.gateway} x="128" y="30" width="72" height="62" rx="14"/>
-                <image href={logo} x="142" y="39" width="44" height="44"/>
+                <image className={styles.lightLogo} href={lightLogo} x="142" y="39" width="44" height="44"/>
+                <image className={styles.darkLogo} href={darkLogo} x="142" y="39" width="44" height="44"/>
                 <UpstreamNode name="Profile" online={profileOnline} y={9}/>
                 <UpstreamNode name="Orders" online={ordersOnline} y={65}/>
             </svg>
@@ -106,7 +107,8 @@ function FlowScenario({scenario, logo}) {
 }
 
 export default function RequestFlow({className}) {
-    const logo = useBaseUrl('/img/aastro-dark.svg');
+    const lightLogo = useBaseUrl('/img/aastro.svg');
+    const darkLogo = useBaseUrl('/img/aastro-dark.svg');
 
     return (
         <figure className={clsx(styles.flow, className)}>
@@ -115,7 +117,12 @@ export default function RequestFlow({className}) {
                 <code>GET /api/customer</code>
             </figcaption>
             {flowScenarios.map(scenario => (
-                <FlowScenario key={scenario.id} scenario={scenario} logo={logo}/>
+                <FlowScenario
+                    key={scenario.id}
+                    scenario={scenario}
+                    lightLogo={lightLogo}
+                    darkLogo={darkLogo}
+                />
             ))}
             <div className={styles.flowLegend}>
                 <span className={styles.requestKey}>Request</span>
