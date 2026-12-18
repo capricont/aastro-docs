@@ -85,7 +85,7 @@ const config = {
                     },
                     {
                         href: 'https://github.com/capricont/aastro/releases',
-                        label: 'v0.13.0',
+                        label: 'v0.14.0',
                         position: 'right',
                     },
                     {

@@ -30,17 +30,27 @@ gateway:
 
 | Field                  | Type       | Default | Description                                         |
 |------------------------|------------|---------|-----------------------------------------------------|
-| `trusted_proxies`      | list[CIDR] | `[]`    | IP ranges whose `X-Forwarded-*` headers are trusted |
+| `trusted_proxies`      | list[CIDR] | `[]`    | IP ranges of trusted proxies |
 | `rate_limiter.enabled` | bool       | `false` | Enable per-IP rate limiting                         |
 | `rate_limiter.config`  | map        | -       | Rate limiter configuration (`limit`, `window`)      |
 
-**Trusted proxies:** Aastro checks the immediate peer against `trusted_proxies` before using `X-Forwarded-For` or
-`X-Real-IP` to resolve the client IP. When the peer is trusted, Aastro walks `X-Forwarded-For` from right to left to
-find the first untrusted IP, then falls back to `X-Real-IP` or the peer address if needed. Starting in 0.14.0, it
-ignores incoming fields named in `Connection` during that lookup. Leave this list empty if Aastro is your outermost edge.
+**Trusted proxies.** Aastro checks the immediate peer against `trusted_proxies`. If it is outside those ranges,
+Aastro uses the socket peer address. Leave the list empty if clients connect directly to Aastro.
 
-**Rate limiter:** the limit is applied per client IP after trusted proxy resolution. The IP used for rate
-limiting is the same one extracted from `X-Forwarded-For` / `X-Real-IP` / `RemoteAddr`.
+For a trusted peer, Aastro resolves the client IP in this order.
+
+1. `Forwarded` ([RFC 7239](https://www.rfc-editor.org/rfc/rfc7239.html#section-5.2)). Aastro walks the `for=` entries
+   from right to left across all field lines and takes the first IP outside the trusted ranges. An unusable hop such
+   as a missing `for=`, `unknown`, or an obfuscated identifier ends the walk.
+2. `X-Forwarded-For`. If `Forwarded` yields no client IP, Aastro walks this list from right to left using the same
+   trust boundary.
+3. `X-Real-IP`, when it contains a valid IP.
+4. `RemoteAddr`, the peer address of the connection to Aastro.
+
+Aastro skips any of these header fields named in `Connection`. Configure the trusted proxy to sanitize or overwrite
+the client-supplied forwarding headers it passes to Aastro.
+
+**Rate limiter.** The limiter uses the client IP resolved above.
 
 ## Flows
 

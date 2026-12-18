@@ -94,7 +94,7 @@ aastro: configuration file config.yaml test is successful
 
 $ head -3 effective.yaml
 # configuration file config.yaml test is successful
-# aastro/v0.13.0 at 2026-12-16T17:50:00Z
+# aastro/v0.14.0 at 2026-12-16T17:50:00Z
 #
 ```
 
@@ -114,14 +114,14 @@ The dumped configuration is valid input for Aastro - you can feed it back via `-
 
 ```bash
 $ aastro -v
-aastro/v0.13.0
+aastro/v0.14.0
 ```
 
-`aastro -V` prints the full build manifest. This example shows the tagged v0.13.0 source; the current source checkout uses Go 1.26.12:
+`aastro -V` prints the full build manifest. This example shows the tagged v0.14.0 source; the current source checkout uses Go 1.26.12:
 
 ```bash
 $ aastro -V
-aastro version: aastro/v0.13.0
+aastro version: aastro/v0.14.0
 built with:     go1.26.12 (linux/amd64)
 built at:       2026-12-16T17:50:00Z
 commit:         abc1234
@@ -135,13 +135,13 @@ The official image runs `aastro` as the entrypoint, so flags pass through direct
 
 ```bash
 # Start the daemon with a mounted config
-docker run -v "$(pwd)/config.yaml:/etc/aastro/config.yaml:ro" capricont/aastro:0.13.0
+docker run -v "$(pwd)/config.yaml:/etc/aastro/config.yaml:ro" capricont/aastro:0.14.0
 
 # Test a config without starting the daemon
-docker run -v "$(pwd)/config.yaml:/etc/aastro/config.yaml:ro" capricont/aastro:0.13.0 -t
+docker run -v "$(pwd)/config.yaml:/etc/aastro/config.yaml:ro" capricont/aastro:0.14.0 -t
 
 # Check the installed version
-docker run --rm capricont/aastro:0.13.0 -V
+docker run --rm capricont/aastro:0.14.0 -V
 ```
 
 ## Signals

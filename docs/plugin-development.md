@@ -238,14 +238,14 @@ myplugin/
 └── Makefile
 ```
 
-The plugin source declares `package main` and imports `github.com/capricont/aastro/sdk`. The SDK belongs to the root `github.com/capricont/aastro` module, so pin that module to the gateway release. For the tagged Aastro v0.13.0 source, which declares Go 1.26.12:
+The plugin source declares `package main` and imports `github.com/capricont/aastro/sdk`. The SDK belongs to the root `github.com/capricont/aastro` module, so pin that module to the gateway release. For the tagged Aastro v0.14.0 source, which declares Go 1.26.12:
 
 ```go
 module github.com/yourname/myplugin
 
 go 1.26.12
 
-require github.com/capricont/aastro v0.13.0
+require github.com/capricont/aastro v0.14.0
 ```
 
 The current source checkout declares Go 1.26.12. If your gateway was built from an untagged checkout, set the
