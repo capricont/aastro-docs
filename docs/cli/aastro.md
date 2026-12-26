@@ -95,7 +95,7 @@ aastro: configuration file config.yaml test is successful
 
 $ head -3 effective.yaml
 # configuration file config.yaml test is successful
-# aastro/v0.15.0 at 2026-12-26T12:20:00Z
+# aastro/v0.15.0 at 2026-12-26T12:16:12+03:00
 #
 ```
 
