@@ -69,6 +69,46 @@ function MeteorField() {
     );
 }
 
+// Coordinates are in the same proportional 100 x 100 space as the mascot image.
+const mascotOrbit = [
+    'M8.4 41.5',
+    'C24 29.5 46.5 15.9 63.8 11.4',
+    'C71.3 9.4 76.9 8.3 83 8.2',
+    'C90.5 8.1 97.4 10.1 96.6 16.4',
+    'C96 21.4 89.2 26.4 84.2 29.9',
+    'C63 44.6 25.9 60.2 7.2 54.6',
+    'C-2.6 53.1 .9 46.9 8.4 41.5 Z',
+].join(' ');
+
+function MascotOrbit() {
+    return (
+        <svg className={styles.orbitGlint} viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+                <radialGradient id="aastro-orbit-pulse">
+                    <stop offset="0" stopColor="#f5f8ff" stopOpacity=".95"/>
+                    <stop offset=".35" stopColor="#a6caff" stopOpacity=".75"/>
+                    <stop offset="1" stopColor="#a6caff" stopOpacity="0"/>
+                </radialGradient>
+                {/* Only the visible segments of the existing orbit are illuminated. */}
+                <mask id="aastro-orbit-visibility" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+                    <g fill="none" stroke="white" strokeWidth="6" strokeLinecap="round">
+                        <path d="M63.8 11.4 C71.3 9.4 76.9 8.3 83 8.2"/>
+                        <path d="M93 10.5 C97.1 12.5 96.9 14.3 96.6 16.4 C96 21.4 89.2 26.4 84.2 29.9"/>
+                        <path d="M7.2 54.6 C-2.6 53.1 .9 46.9 8.4 41.5"/>
+                    </g>
+                </mask>
+            </defs>
+            <g mask="url(#aastro-orbit-visibility)">
+                <g>
+                    <circle r="4.3" fill="url(#aastro-orbit-pulse)"/>
+                    <circle r="1.45" fill="#f5f8ff"/>
+                    <animateMotion path={mascotOrbit} dur="10s" calcMode="paced" repeatCount="indefinite"/>
+                </g>
+            </g>
+        </svg>
+    );
+}
+
 export default function Home() {
     const mascot = useBaseUrl('/img/aastro-astronaut.png');
     return (
@@ -86,7 +126,7 @@ export default function Home() {
                                         <span className={styles.sparkle}/>
                                         <span className={styles.sparkle}/>
                                         <span className={styles.sparkle}/>
-                                        <span className={styles.orbitGlint}/>
+                                        <MascotOrbit/>
                                     </div>
                                 </div>
                                 <p className={styles.product}>Open-source API gateway</p>
