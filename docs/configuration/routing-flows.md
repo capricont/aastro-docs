@@ -125,14 +125,14 @@ Streaming flows bypass these body limits and buffering. See [Streaming & SSE](..
 
 | Field                                     | Type   | Required  | Default     | Description                                                   |
 |-------------------------------------------|--------|-----------|-------------|-----------------------------------------------------------------|
-| `aggregation.strategy`                    | string | true      | -           | `merge`, `array`, or `namespace`                              |
+| `aggregation.strategy`                    | string | true      | -           | `merge`, `array`, `namespace`, or `jq`                              |
+| `aggregation.expression`                  | string | if jq     | -           | A jq expression compiled at configuration load               |
 | `aggregation.best_effort`                 | bool   | false     | `false`     | Return partial results when some upstreams fail               |
 | `aggregation.on_conflict.policy`          | string | if merge  | -           | Set explicitly to `overwrite`, `first`, `error`, or `prefer` |
 | `aggregation.on_conflict.prefer_upstream` | string | if prefer | -           | Name of the upstream whose values win on collision            |
 
 Starting in 0.14.0, `best_effort: true` returns `200 OK` with `Result-Partial: ?1` when some upstreams fail
-and at least one succeeds. The body uses the same aggregation format as a full success and includes data from
-the successful upstreams. With `best_effort: false`, any upstream failure produces a
+and at least one succeeds. The body is derived from the successful upstreams using the selected strategy. With `best_effort: false`, any upstream failure produces a
 [Problem Details response](../response-format#problem-details). See [Response Format](../response-format#multi-upstream-aggregating-flows)
 for the full behavior.
 
@@ -143,6 +143,7 @@ for the full behavior.
 | `merge`     | Merges JSON objects from all upstreams into a single flat object. All upstreams must return a JSON object at the root level |
 | `array`     | Wraps each upstream response as an element in a JSON array, preserving order                                                |
 | `namespace` | Places each upstream response under a key equal to the upstream `name`: `{"users": {...}, "stats": {...}}`                  |
+| `jq` | Evaluates an expression over the successful response bodies by upstream name. |
 
 **merge:** `merge` requires all upstream responses to be JSON objects (`{}`). If any upstream returns a JSON
 array or primitive, it is treated as a malformed response. With `best_effort: true` such a response contributes an
@@ -150,6 +151,37 @@ array or primitive, it is treated as a malformed response. With `best_effort: tr
 
 **namespace:** if an upstream returns a `null` body (empty response with no content), its key is written as
 `null` rather than omitted. This makes missing upstream data explicit rather than invisible.
+
+### jq expressions
+
+`jq` builds one JSON value from an object keyed by upstream name. Names must be unique within the flow.
+Empty successful bodies are available as `null`. Failed upstreams are absent from the object.
+An invalid JSON body counts as a failed upstream.
+
+```yaml
+aggregation:
+  strategy: jq
+  best_effort: true
+  expression: |
+    {
+      customer: .profile.name,
+      order_count: (
+        if has("orders") then (.orders.items | length)
+        else null
+        end
+      )
+    }
+```
+
+With a successful `profile` response for Ada and two orders, the body is
+`{"customer":"Ada","order_count":2}`. If `orders` fails, the body is
+`{"customer":"Ada","order_count":null}` with `200 OK` and `Result-Partial: ?1`.
+An empty successful order list gives `0`.
+
+Aastro skips the expression when every upstream fails, or when any upstream fails
+with `best_effort: false`. Expressions can run for up to one second and must produce
+exactly one JSON value of at most 16 MiB. An evaluation error, timeout, or invalid
+result yields `500` Problem Details.
 
 ### Conflict Policies (merge only)
 

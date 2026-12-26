@@ -166,15 +166,6 @@
     stroke: var(--flow-request);
 }
 
-.darkLogo,
-:global([data-theme='dark']) .lightLogo {
-    display: none;
-}
-
-:global([data-theme='dark']) .darkLogo {
-    display: inline;
-}
-
 .flowLegend {
     display: flex;
     align-items: center;
@@ -212,4 +203,101 @@
     .scenario {
         padding-inline: .75rem;
     }
+}
+
+
+/* A cycle shows request, parallel fan-out, upstream result and final response, in that order. */
+.flowCaptionActions {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.flowPlayback {
+    display: inline-grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    flex: none;
+    padding: 0;
+    border: 1px solid var(--aastro-line);
+    border-radius: .4rem;
+    background: var(--aastro-surface);
+    color: var(--ifm-color-primary);
+    font: 600 .85rem var(--ifm-font-family-base);
+    cursor: pointer;
+}
+
+.flowPlayback:is(:hover, :focus-visible) {
+    background: var(--aastro-selected);
+    border-color: var(--ifm-color-primary);
+}
+
+.packetLayer {
+    pointer-events: none;
+}
+
+.scenario {
+    --flow-start: 0s;
+}
+
+.scenario[data-outcome='partial'] {
+    --flow-start: .65s;
+}
+
+.scenario[data-outcome='error'] {
+    --flow-start: 1.3s;
+}
+
+.packet {
+    --packet-color: var(--flow-request);
+
+    fill: none;
+    stroke: var(--packet-color);
+    stroke-width: 3.8;
+    stroke-linecap: round;
+    stroke-dasharray: 10 110;
+    stroke-dashoffset: 10;
+    opacity: 0;
+    filter: drop-shadow(0 0 2px var(--packet-color));
+    animation: packetFlight 7s linear infinite;
+    animation-delay: calc(var(--flow-start) + var(--packet-delay));
+}
+
+.packet[data-tone='response'] { --packet-color: var(--flow-response); }
+.packet[data-tone='partial'] { --packet-color: var(--flow-partial); }
+.packet[data-tone='failure'] { --packet-color: var(--flow-failure); }
+
+@keyframes packetFlight {
+    0% { opacity: 0; stroke-dashoffset: 10; }
+    1.5% { opacity: 1; }
+    13% { opacity: 1; }
+    14.5% { opacity: 0; stroke-dashoffset: -100; }
+    100% { opacity: 0; stroke-dashoffset: -100; }
+}
+
+/* Unavailable upstreams never emit successful response packets. */
+.timeoutPulse {
+    fill: none;
+    stroke: var(--flow-failure);
+    stroke-width: 2.4;
+    opacity: 0;
+    filter: drop-shadow(0 0 2px var(--flow-failure));
+    animation: timeoutPulse 7s ease-out infinite;
+    animation-delay: calc(var(--flow-start) + 2.25s);
+}
+
+@keyframes timeoutPulse {
+    0%, 100% { opacity: 0; }
+    5%, 10% { opacity: .9; }
+    18% { opacity: 0; }
+}
+
+.flow[data-paused='true'] :is(.packet, .timeoutPulse) {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .packetLayer, .flowPlayback { display: none; }
+    .packet, .timeoutPulse { animation: none; }
 }

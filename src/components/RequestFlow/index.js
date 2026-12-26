@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import clsx from 'clsx';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
@@ -42,7 +43,33 @@ function UpstreamNode({name, online, y}) {
     );
 }
 
-function FlowScenario({scenario, lightLogo, darkLogo}) {
+// Animated packets repeat on the existing SVG paths; the underlying diagram stays readable.
+function Packet({d, delay, tone = 'request'}) {
+    return <path className={styles.packet} d={d} pathLength="100"
+                 data-tone={tone} style={{'--packet-delay': `${delay}s`}}/>;
+}
+
+function FlowPackets({profileOnline, ordersOnline, outcome}) {
+    const resultTone = outcome === 'error' ? 'failure' : outcome === 'partial' ? 'partial' : 'response';
+    return (
+        <g className={styles.packetLayer} aria-hidden="true">
+            <Packet d="M92 54H128" delay={0}/>
+            <Packet d="M200 61H228C251 61 247 27 275 27" delay={1}/>
+            <Packet d="M200 61H228C251 61 247 83 275 83" delay={1}/>
+            {profileOnline
+                ? <Packet d="M435 27H450Q466 27 466 43V83" delay={2.25} tone="response"/>
+                : <rect className={styles.timeoutPulse} x="280" y="9" width="155" height="36" rx="8"/>}
+            {ordersOnline
+                ? <Packet d="M435 83H466" delay={2.25} tone="response"/>
+                : <rect className={styles.timeoutPulse} x="280" y="65" width="155" height="36" rx="8"/>}
+            {(profileOnline || ordersOnline) &&
+                <Packet d="M466 83V105Q466 121 450 121H180Q164 121 164 105V92" delay={3.3} tone="response"/>}
+            <Packet d="M128 73H92" delay={4.5} tone={resultTone}/>
+        </g>
+    );
+}
+
+function FlowScenario({scenario, logo}) {
     const {id, title, status, result, profileOnline, ordersOnline, description} = scenario;
     const outboundMarker = `${id}-request-arrow`;
     const inboundMarker = `${id}-response-arrow`;
@@ -58,6 +85,7 @@ function FlowScenario({scenario, lightLogo, darkLogo}) {
             </div>
             <svg className={styles.diagram} viewBox="0 0 480 129" role="img" aria-label={description}>
                 <defs>
+                    <clipPath id={`${id}-logo-clip`}><rect x="142" y="39" width="44" height="44" rx="7"/></clipPath>
                     <marker
                         id={outboundMarker}
                         viewBox="0 0 8 8"
@@ -96,10 +124,10 @@ function FlowScenario({scenario, lightLogo, darkLogo}) {
                 <rect className={styles.node} x="12" y="41" width="80" height="40" rx="9"/>
                 <text x="52" y="61">Client</text>
                 <rect className={styles.gateway} x="128" y="30" width="72" height="62" rx="14"/>
-                <image className={styles.lightLogo} href={lightLogo} x="142" y="39" width="44" height="44"/>
-                <image className={styles.darkLogo} href={darkLogo} x="142" y="39" width="44" height="44"/>
+                <image href={logo} x="142" y="39" width="44" height="44" clipPath={`url(#${id}-logo-clip)`}/>
                 <UpstreamNode name="Profile" online={profileOnline} y={9}/>
                 <UpstreamNode name="Orders" online={ordersOnline} y={65}/>
+                <FlowPackets profileOnline={profileOnline} ordersOnline={ordersOnline} outcome={id}/>
             </svg>
             <p className={styles.scenarioResult}>{result}</p>
         </section>
@@ -107,21 +135,27 @@ function FlowScenario({scenario, lightLogo, darkLogo}) {
 }
 
 export default function RequestFlow({className}) {
-    const lightLogo = useBaseUrl('/img/aastro.svg');
-    const darkLogo = useBaseUrl('/img/aastro-dark.svg');
+    const logo = useBaseUrl('/img/aastro-micro.png');
+    const [paused, setPaused] = useState(false);
 
     return (
-        <figure className={clsx(styles.flow, className)}>
+        <figure className={clsx(styles.flow, className)} data-paused={paused}>
             <figcaption className={styles.flowCaption}>
                 <span>Request flow</span>
-                <code>GET /api/customer</code>
+                <div className={styles.flowCaptionActions}>
+                    <code>GET /api/customer</code>
+                    <button className={styles.flowPlayback} type="button"
+                            onClick={() => setPaused(value => !value)}
+                            aria-label={paused ? 'Resume request flow animation' : 'Pause request flow animation'}>
+                        {paused ? '▶' : 'Ⅱ'}
+                    </button>
+                </div>
             </figcaption>
             {flowScenarios.map(scenario => (
                 <FlowScenario
                     key={scenario.id}
                     scenario={scenario}
-                    lightLogo={lightLogo}
-                    darkLogo={darkLogo}
+                    logo={logo}
                 />
             ))}
             <div className={styles.flowLegend}>

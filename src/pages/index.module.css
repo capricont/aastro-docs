@@ -1,9 +1,13 @@
 .hero {
+    position: relative;
+    isolation: isolate;
     border-bottom: 1px solid var(--aastro-line);
-    background-color: var(--aastro-tinted);
+    background: radial-gradient(ellipse at 12% 0%, var(--aastro-orbit-glow), transparent 60%), var(--aastro-tinted);
 }
 
 .heroInner {
+    position: relative;
+    z-index: 1;
     width: min(100% - 3rem, 76rem);
     margin-inline: auto;
     display: grid;
@@ -30,13 +34,135 @@
     flex-direction: column;
 }
 
+.identity {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    margin-bottom: 1.4rem;
+}
+
+.mascotFrame {
+    position: relative;
+    width: clamp(6.5rem, 11vw, 9.5rem);
+    aspect-ratio: 1;
+    flex: none;
+    border-radius: .85rem;
+    overflow: hidden;
+}
+
+.mascot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: inherit;
+}
+
+.mascotEffects {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.sparkle {
+    position: absolute;
+    width: 22%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, #f8fbffb3 0%, #a6caff55 25%, transparent 68%);
+    opacity: 0;
+    animation: starTwinkle 13s ease-in-out infinite;
+    mix-blend-mode: screen;
+}
+
+.sparkle:nth-child(1) { left: 11.7%; top: 11.8%; animation-delay: 2s; }
+.sparkle:nth-child(2) { left: 89.5%; top: 8.3%; animation-delay: 6s; }
+.sparkle:nth-child(3) { left: 93.2%; top: 32.4%; animation-delay: 9s; }
+
+@keyframes starTwinkle {
+    0%, 74%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+    84% { opacity: .8; transform: translate(-50%, -50%) scale(1.05); }
+    94% { opacity: 0; transform: translate(-50%, -50%) scale(.85); }
+}
+
+.orbitGlint {
+    position: absolute;
+    width: 3.6%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #f5f8ff;
+    box-shadow: 0 0 6px 2px #a6caffb3;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    animation: orbitGlint 15s ease-in-out infinite;
+}
+
+/* Follow just the visible upper orbit; never sweep over the face. */
+@keyframes orbitGlint {
+    0%, 70% { left: 63%; top: 11%; opacity: 0; }
+    74% { left: 69%; top: 9.7%; opacity: .9; }
+    80% { left: 81%; top: 8.2%; opacity: .9; }
+    83% { left: 85%; top: 8.2%; opacity: 0; }
+    86% { left: 94%; top: 11%; opacity: 0; }
+    88% { left: 97%; top: 14.5%; opacity: .85; }
+    92% { left: 95.5%; top: 19%; opacity: .9; }
+    96% { left: 89.5%; top: 25.5%; opacity: .65; }
+    100% { left: 85%; top: 28.5%; opacity: 0; }
+}
+
+.meteorField {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    --meteor-color: #2f65a5;
+}
+
+:global([data-theme='dark']) .meteorField {
+    --meteor-color: #c1e0ff;
+}
+
+.meteor {
+    position: absolute;
+    width: clamp(5rem, 10vw, 10rem);
+    height: 2.5px;
+    background: linear-gradient(90deg, var(--meteor-color) 0%, color-mix(in srgb, var(--meteor-color) 55%, transparent) 38%, transparent 100%);
+    border-radius: 99px;
+    opacity: 0;
+    transform-origin: left center;
+    animation: meteorFlight var(--meteor-duration) ease-out both;
+}
+
+.meteor::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--meteor-color);
+    box-shadow: 0 0 8px var(--meteor-color);
+}
+
+@keyframes meteorFlight {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-14deg); }
+    12% { opacity: .88; }
+    62% { opacity: .72; }
+    100% { opacity: 0; transform: translate3d(var(--meteor-distance), 44px, 0) rotate(-14deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mascotEffects, .meteorField { display: none; }
+}
+
 .product {
     color: var(--ifm-color-primary);
     font-family: var(--ifm-font-family-monospace);
     font-size: .79rem;
     font-weight: 500;
     letter-spacing: .045em;
-    margin-bottom: 1.15rem;
+    margin: 0;
     text-transform: uppercase;
 }
 

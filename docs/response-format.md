@@ -22,18 +22,19 @@ rejection). That shape is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) 
 bespoke envelope.
 
 A non-streaming single-upstream flow preserves the upstream status and buffers the body without a gateway
-envelope. A multi-upstream flow returns the `merge`, `array`, or `namespace` result itself.
+envelope. A multi-upstream flow returns the `merge`, `array`, `namespace`, or `jq` result itself.
 
 ## Multi-Upstream (Aggregating) Flows
 
 A flow with more than one upstream fans out to all of them and combines the results per its `aggregation.strategy`
-(`merge`, `array`, or `namespace` - see [Routing & Flows](configuration/routing-flows#aggregation)).
+(`merge`, `array`, `namespace`, or `jq` - see [Routing & Flows](configuration/routing-flows#aggregation)).
 
 - **Full success** - every upstream succeeded - returns `200 OK` with the aggregated result as the body, exactly the
-  `merge`/`array`/`namespace` output, nothing wrapping it.
+  selected strategy’s output, nothing wrapping it.
 - **Partial success** - with `aggregation.best_effort: true`, at least one upstream succeeded and at least one
-  failed. Starting in 0.14.0, Aastro returns `200 OK` with `Result-Partial: ?1`. The body keeps the same
-  aggregation format and contains data from the successful upstreams. Failure details go to logs and traces.
+  failed. Starting in 0.14.0, Aastro returns `200 OK` with `Result-Partial: ?1`. The same aggregation strategy runs
+  with the successful upstreams. With `jq`, the expression determines the shape of the body.
+  Failure details go to logs and traces.
 - **Full failure** - `best_effort: false` and any upstream failed, or `best_effort: true` and *every* upstream
   failed - returns a [Problem Details](#problem-details) document. There is no data to return. The status is usually
   `502`, with one exception: if every *failed* upstream answered with its own 4xx and they all agree on the exact

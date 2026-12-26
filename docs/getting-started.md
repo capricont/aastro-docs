@@ -9,7 +9,7 @@ slug: /getting-started
 
 ## Requirements
 
-- Go 1.26.12 and a C toolchain to build the current source checkout. When building plugins for an existing binary,
+- Go @@AASTRO_GO_VERSION@@ and a C toolchain to build the documented release (for an untagged checkout, check its `go.mod`). When building plugins for an existing binary,
   use the exact Go version reported by `aastro -V`.
 - Docker (for container deployment)
 
@@ -20,13 +20,13 @@ For a runnable demo with two stub upstreams, see the [Docker Compose fan-out exa
 To run the gateway with your own upstream, save the minimal configuration below as `config.yaml` and replace `http://your-service.local` with a host reachable from the container. For Docker, uncomment `bind_addr: 0.0.0.0` under `gateway.admin` in the config below so Docker can forward the admin port to host loopback.
 
 ```bash
-docker pull capricont/aastro:0.14.0
+docker pull capricont/aastro:@@AASTRO_VERSION@@
 
 docker run \
   -p 7805:7805 \
   -p 127.0.0.1:7806:7806 \
   -v "$(pwd)/config.yaml:/etc/aastro/config.yaml:ro" \
-  capricont/aastro:0.14.0
+  capricont/aastro:@@AASTRO_VERSION@@
 ```
 
 ## Build from Source
@@ -43,7 +43,7 @@ make all GOOS="$(go env GOOS)" GOARCH="$(go env GOARCH)"
 ## Minimal Configuration
 
 ```yaml
-schema: v1
+version: 1
 
 gateway:
   server:

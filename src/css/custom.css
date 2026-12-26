@@ -17,29 +17,30 @@
 }
 
 :root {
-    --ifm-color-primary: #164bba;
-    --ifm-color-primary-dark: #103a94;
-    --ifm-color-primary-darker: #0e337f;
-    --ifm-color-primary-darkest: #0b2866;
-    --ifm-color-primary-light: #1956d4;
-    --ifm-color-primary-lighter: #2160dd;
-    --ifm-color-primary-lightest: #4579e1;
+    --ifm-color-primary: #174d9b;
+    --ifm-color-primary-dark: #123d7d;
+    --ifm-color-primary-darker: #10356e;
+    --ifm-color-primary-darkest: #0c2855;
+    --ifm-color-primary-light: #205cae;
+    --ifm-color-primary-lighter: #2768bf;
+    --ifm-color-primary-lightest: #407bd0;
 
-    --aastro-surface: #fcfcfb;
-    --aastro-tinted: #f2f4f6;
-    --aastro-selected: #e1eaff;
-    --aastro-line: #d0d5de;
+    --aastro-surface: #ffffff;
+    --aastro-tinted: #f1f4f8;
+    --aastro-selected: #dfeaff;
+    --aastro-line: #aebdcd;
     --aastro-reference-radius: .7rem;
-    --aastro-reference-border: #263142;
-    --aastro-muted: #455367;
-    --aastro-sidebar-caret-highlight: #2368dc;
+    --aastro-reference-border: #40536a;
+    --aastro-muted: #37485e;
+    --aastro-sidebar-caret-highlight: #174d9b;
     --aastro-on-accent: #fff;
+    --aastro-orbit-glow: #e2edf9;
 
     --ifm-background-color: var(--aastro-surface);
     --ifm-background-surface-color: var(--aastro-surface);
     --ifm-navbar-background-color: var(--aastro-surface);
-    --ifm-heading-color: #171f2c;
-    --ifm-font-color-base: #171f2c;
+    --ifm-heading-color: #152030;
+    --ifm-font-color-base: #152030;
     --ifm-font-color-secondary: var(--aastro-muted);
     --ifm-font-family-base: Geist, system-ui, sans-serif;
     --ifm-heading-font-family: Inter, Geist, system-ui, sans-serif;
@@ -67,7 +68,7 @@
     --ifm-color-info-contrast-background: var(--aastro-selected);
     --ifm-color-info-contrast-foreground: var(--ifm-font-color-base);
     --ifm-code-font-size: 86%;
-    --docusaurus-highlighted-code-line-bg: #164bba1f;
+    --docusaurus-highlighted-code-line-bg: #174d9b1f;
     --doc-sidebar-width: 17.5rem;
     --search-local-modal-background: var(--aastro-tinted);
     --search-local-hit-background: var(--aastro-surface);
@@ -78,28 +79,29 @@
 }
 
 [data-theme='dark'] {
-    --ifm-color-primary: #a6c5ff;
-    --ifm-color-primary-dark: #d5e4ff;
-    --ifm-color-primary-darker: #83adfb;
-    --ifm-color-primary-darkest: #6b9cf3;
-    --ifm-color-primary-light: #b9d1ff;
-    --ifm-color-primary-lighter: #c7daff;
-    --ifm-color-primary-lightest: #eaf1ff;
+    --ifm-color-primary: #a6caff;
+    --ifm-color-primary-dark: #c9ddff;
+    --ifm-color-primary-darker: #84b6f6;
+    --ifm-color-primary-darkest: #6c9fe4;
+    --ifm-color-primary-light: #b9d5ff;
+    --ifm-color-primary-lighter: #d1e4ff;
+    --ifm-color-primary-lightest: #e6f0ff;
 
-    --aastro-surface: #171d27;
-    --aastro-tinted: #202836;
-    --aastro-selected: #2c4164;
-    --aastro-line: #475568;
-    --aastro-reference-border: #8da3c3;
-    --aastro-muted: #bdcbdf;
-    --aastro-sidebar-caret-highlight: #eaf1ff;
-    --aastro-on-accent: #142441;
-    --ifm-navbar-search-input-icon: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="%23bdcbdf" stroke-width="1.7" stroke-linecap="round"%3E%3Ccircle cx="8.5" cy="8.5" r="5.25"/%3E%3Cpath d="m12.25 12.25 4 4"/%3E%3C/svg%3E');
+    --aastro-surface: #141b27;
+    --aastro-tinted: #202b3b;
+    --aastro-selected: #2b4165;
+    --aastro-line: #4b5e76;
+    --aastro-reference-border: #91a8c3;
+    --aastro-muted: #c3d1e3;
+    --aastro-sidebar-caret-highlight: #e6f0ff;
+    --aastro-on-accent: #11233b;
+    --aastro-orbit-glow: #1b3049;
+    --ifm-navbar-search-input-icon: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="%23c3d1e3" stroke-width="1.7" stroke-linecap="round"%3E%3Ccircle cx="8.5" cy="8.5" r="5.25"/%3E%3Cpath d="m12.25 12.25 4 4"/%3E%3C/svg%3E');
 
-    --ifm-heading-color: #f3f6fc;
-    --ifm-font-color-base: #f3f6fc;
+    --ifm-heading-color: #f5f8ff;
+    --ifm-font-color-base: #f5f8ff;
     --ifm-color-emphasis-300: var(--aastro-line);
-    --docusaurus-highlighted-code-line-bg: #a6c5ff1f;
+    --docusaurus-highlighted-code-line-bg: #a6caff1f;
 }
 
 h1,
@@ -131,8 +133,17 @@ h4 {
 }
 
 .navbar__logo {
-    height: 2.25rem;
+    height: 2.75rem;
+    width: 2.75rem;
     margin-right: 0;
+}
+
+.navbar__logo img,
+.footer__logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: .55rem;
 }
 
 .navbar__link {
@@ -227,6 +238,11 @@ h4 {
 .theme-doc-markdown p,
 .theme-doc-markdown li {
     line-height: 1.72;
+}
+
+.theme-doc-markdown a:not(.hash-link) {
+    text-decoration: underline;
+    text-decoration-thickness: .075em;
 }
 
 .markdown a:not(.hash-link) {
@@ -377,12 +393,12 @@ h4 {
 }
 
 .footer {
-    --ifm-footer-background-color: #202b3e;
-    --ifm-footer-color: #cad8ee;
-    --ifm-footer-link-color: #f7f9ff;
+    --ifm-footer-background-color: #152133;
+    --ifm-footer-color: #c3d1e3;
+    --ifm-footer-link-color: #eef5fc;
     --ifm-footer-link-hover-color: #fff;
-    --ifm-footer-title-color: #f7f9ff;
-    border-top: 1px solid #7792bb;
+    --ifm-footer-title-color: #eef5fc;
+    border-top: 1px solid #627b99;
 }
 
 .footer .container {
@@ -397,15 +413,48 @@ h4 {
 }
 
 .footer__logo {
+    display: block;
+    width: 112px;
+    height: 112px;
+    border-radius: .85rem;
     margin-block: 0;
 }
 
 .footer__bottom a:has(.footer__logo) {
-    opacity: .78;
+    position: relative;
+    display: inline-flex;
+    isolation: isolate;
+    border-radius: .85rem;
+    opacity: 1;
 }
 
-.footer__bottom a:has(.footer__logo):is(:hover, :focus-visible) {
+.footer__bottom a:has(.footer__logo)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* Light is concentrated at the existing stars and orbital accent, not around the whole logo. */
+.footer__bottom a:has(.footer__logo)::after {
+    background: radial-gradient(circle at 11.7% 11.8%, #f5f8ff9c, #9ec7ff4d 4%, transparent 12%),
+                radial-gradient(circle at 89.5% 8.3%, #f5f8ffb3, #9ec7ff57 5%, transparent 15%),
+                radial-gradient(circle at 93.2% 32.4%, #f5f8ff88, #9ec7ff36 4%, transparent 12%),
+                radial-gradient(ellipse 20% 5% at 73% 10%, #9ec7ff70, transparent 90%);
+    mix-blend-mode: screen;
+    transition: opacity .32s ease;
+}
+
+.footer__bottom a:has(.footer__logo):is(:hover, :focus-visible)::after {
     opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer__bottom a:has(.footer__logo)::after {
+        transition: none;
+    }
 }
 
 .footer__copyright,

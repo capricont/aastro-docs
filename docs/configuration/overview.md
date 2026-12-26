@@ -19,7 +19,7 @@ Save this complete example as `aastro.yaml`. It defines one route, `GET /api/hel
 `http://127.0.0.1:8080/hello`. Replace the host and upstream path with the ones your service uses.
 
 ```yaml
-schema: v1
+version: 1
 gateway:
   server:
     port: 7805
@@ -49,7 +49,7 @@ aastro -t -c aastro.yaml
 
 | Parent block | Settings to add there |
 |---|---|
-| Root | `debug` alongside `schema` and `gateway` |
+| Root | `debug` alongside `version` and `gateway` |
 | `gateway` | `service` for the service name, and `observability` for `metrics` and `tracing` |
 | `gateway.routing` | `trusted_proxies` and `rate_limiter` alongside `flows` |
 | An item in `gateway.routing.flows` | `streaming`, `request_body`, `plugins`, and `middlewares` alongside `upstreams` |
@@ -67,13 +67,15 @@ The configuration is organized into focused sections, each covered on its own pa
 
 ## Root
 
+Starting with Aastro 0.15.0, use `version: 1` in place of `schema: v1` in existing configurations.
+
 ```yaml
-schema: v1
+version: 1
 debug: false
 ```
 
 | Field    | Type   | Required | Default | Description                                                                                |
 |----------|--------|----------|---------|--------------------------------------------------------------------------------------------|
-| `schema` | string | true     | -       | Must be `v1`                                                                               |
+| `version` | string | true     | -       | Configuration format version. Use `version: 1`. |
 | `debug`  | bool   | false    | `false` | Enables debug logging. Adds verbose output across router, scatter, and upstream components |
 | `gateway` | object | true    | -       | Contains the required `server`, `admin`, and `routing` blocks |

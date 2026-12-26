@@ -1,31 +1,36 @@
 // @ts-check
 
+import release from './release.json';
+import remarkAastroRelease from './plugins/remark-aastro-release.cjs';
+
+remarkAastroRelease.validateRelease(release);
+
 const aastroCode = {
-    plain: {color: '#171f2c', backgroundColor: '#f2f4f6'},
+    plain: {color: '#152030', backgroundColor: '#f1f4f8'},
     styles: [
-        {types: ['comment', 'prolog', 'doctype', 'cdata'], style: {color: '#455367', fontStyle: 'italic'}},
-        {types: ['keyword', 'tag', 'operator', 'function'], style: {color: '#164bba'}},
+        {types: ['comment', 'prolog', 'doctype', 'cdata'], style: {color: '#37485e', fontStyle: 'italic'}},
+        {types: ['keyword', 'tag', 'operator', 'function'], style: {color: '#174d9b'}},
         {types: ['string', 'attr-value', 'char'], style: {color: '#166356'}},
         {types: ['number', 'boolean', 'constant'], style: {color: '#943d25'}},
-        {types: ['variable', 'property', 'key', 'atrule', 'class-name'], style: {color: '#164bba'}},
+        {types: ['variable', 'property', 'key', 'atrule', 'class-name'], style: {color: '#174d9b'}},
     ],
 };
 
 const aastroCodeDark = {
-    plain: {color: '#f3f6fc', backgroundColor: '#202836'},
+    plain: {color: '#f5f8ff', backgroundColor: '#202b3b'},
     styles: [
-        {types: ['comment', 'prolog', 'doctype', 'cdata'], style: {color: '#bdcbdf', fontStyle: 'italic'}},
-        {types: ['keyword', 'tag', 'operator', 'function'], style: {color: '#a6c5ff'}},
+        {types: ['comment', 'prolog', 'doctype', 'cdata'], style: {color: '#c3d1e3', fontStyle: 'italic'}},
+        {types: ['keyword', 'tag', 'operator', 'function'], style: {color: '#a6caff'}},
         {types: ['string', 'attr-value', 'char'], style: {color: '#a5e5ce'}},
         {types: ['number', 'boolean', 'constant'], style: {color: '#ffc0a5'}},
-        {types: ['variable', 'property', 'key', 'atrule', 'class-name'], style: {color: '#a6c5ff'}},
+        {types: ['variable', 'property', 'key', 'atrule', 'class-name'], style: {color: '#a6caff'}},
     ],
 };
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
     title: 'Aastro Documentation',
-    favicon: 'img/aastro-favicon.svg',
+    favicon: 'img/aastro-favicon.png',
     future: {
         v4: true,
     },
@@ -51,6 +56,7 @@ const config = {
             ({
                 docs: {
                     sidebarPath: './sidebars.js',
+                    remarkPlugins: [[remarkAastroRelease, release]],
                 },
                 blog: false,
                 theme: {
@@ -68,8 +74,7 @@ const config = {
                 title: 'Aastro',
                 logo: {
                     alt: 'Aastro',
-                    src: 'img/aastro.svg',
-                    srcDark: 'img/aastro-dark.svg',
+                    src: 'img/aastro-compact.png',
                 },
                 items: [
                     {
@@ -85,7 +90,7 @@ const config = {
                     },
                     {
                         href: 'https://github.com/capricont/aastro/releases',
-                        label: 'v0.14.0',
+                        label: `v${release.version}`,
                         position: 'right',
                     },
                     {
@@ -99,9 +104,9 @@ const config = {
                 style: 'dark',
                 logo: {
                     alt: 'Aastro',
-                    src: 'img/aastro-dark.svg',
-                    width: 56,
-                    height: 56,
+                    src: 'img/aastro-astronaut.png',
+                    width: 112,
+                    height: 112,
                     href: 'https://github.com/capricont/aastro',
                 },
                 links: [

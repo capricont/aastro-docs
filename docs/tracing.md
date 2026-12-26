@@ -106,7 +106,7 @@ A non-streaming flow with exactly one upstream still goes through `aastro.scatte
 | Attribute                   | Description                        |
 |-----------------------------|------------------------------------|
 | `aastro.upstream.count`       | Number of upstreams in the scatter |
-| `aastro.aggregation.strategy` | `merge`, `array`, or `namespace`   |
+| `aastro.aggregation.strategy` | `merge`, `array`, `namespace`, or `jq`   |
 
 ### `aastro.plugin`
 
@@ -182,7 +182,7 @@ A typical setup with the OTel Collector and Jaeger:
 # docker-compose.yaml
 services:
   aastro:
-    image: capricont/aastro:0.14.0
+    image: capricont/aastro:@@AASTRO_VERSION@@
     volumes:
       - ./aastro.yaml:/etc/aastro/config.yaml
     ports: [ "7805:7805" ]

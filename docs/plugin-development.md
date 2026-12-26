@@ -238,22 +238,23 @@ myplugin/
 └── Makefile
 ```
 
-The plugin source declares `package main` and imports `github.com/capricont/aastro/sdk`. The SDK belongs to the root `github.com/capricont/aastro` module, so pin that module to the gateway release. For the tagged Aastro v0.14.0 source, which declares Go 1.26.12:
+The plugin source declares `package main` and imports `github.com/capricont/aastro/sdk`. The SDK belongs to the root `github.com/capricont/aastro` module, so pin that module to the gateway release. For the tagged Aastro v@@AASTRO_VERSION@@ source, which declares Go @@AASTRO_GO_VERSION@@:
 
 ```go
 module github.com/yourname/myplugin
 
-go 1.26.12
+go @@AASTRO_GO_VERSION@@
 
-require github.com/capricont/aastro v0.14.0
+require github.com/capricont/aastro v@@AASTRO_VERSION@@
 ```
 
-The current source checkout declares Go 1.26.12. If your gateway was built from an untagged checkout, set the
+The documented tagged release declares Go @@AASTRO_GO_VERSION@@. If your gateway was built from an untagged checkout, set the
 plugin module's Go version to the version shown by `aastro -V` and use the exact gateway revision. For example, from
 the plugin module, point the SDK dependency at the same local checkout you used to build the gateway:
 
 ```bash
-go mod edit -go=1.26.12
+# Use the exact Go version from the gateway checkout.
+go mod edit -go="$(awk '$1 == "go" { print $2; exit }' /path/to/aastro/go.mod)"
 go mod edit -replace github.com/capricont/aastro=/path/to/aastro
 go mod tidy
 ```

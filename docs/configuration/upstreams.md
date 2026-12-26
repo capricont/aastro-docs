@@ -37,7 +37,7 @@ upstreams:
 
 | Field                               | Type           | Required | Default  | Description                                                                            |
 |-------------------------------------|----------------|----------|----------|------------------------------------------------------------------------------------------|
-| `name`                              | string         | true     | -        | Upstream identifier used in logs, metrics, and `namespace` aggregation                 |
+| `name`                              | string         | true     | -        | Upstream identifier used in logs, metrics, and `namespace` or `jq` aggregation                 |
 | `hosts`                             | string or list | true     | -        | Target host(s). Multiple hosts activate load balancing                                 |
 | `path`                              | string         | false    | -        | Upstream path. `{param}` placeholders are expanded from flow path parameters           |
 | `method`                            | string         | false    | original | HTTP method override. Falls back to the incoming request method                        |

@@ -16,7 +16,7 @@ Aastro focuses on **explicit configuration**, **minimal runtime overhead**, and 
 
 - **High-performance Go core** - built with simplicity and low latency in mind
 - **Multiple upstreams per route** - dispatch requests to several services in parallel and aggregate their responses
-- **Flexible aggregation strategies** - merge, array, and namespace-based aggregation
+- **Flexible aggregation strategies** - merge, array, namespace, and jq expressions
 - **Path parameter extraction** - native `{param}` support with automatic forwarding to upstreams
 - **Pluggable architecture** - extend behavior using dynamically loaded `.so` plugins and middlewares
 - **Fine-grained upstream policies** - retries, circuit breaker, load balancing, timeouts, body limits, header filtering
