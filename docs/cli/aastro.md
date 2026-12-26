@@ -20,7 +20,7 @@ aastro [options]
 ## Options
 
 | Short | Long                | Description                                                       |
-|-------|---------------------|-----------------------------------------------------------------------|
+|-------|---------------------|-------------------------------------------------------------------|
 | `-c`  | `--config`          | Configuration file path (env: `AASTRO_CONFIG`)                    |
 | `-t`  | `--test`            | Test configuration and exit                                       |
 | `-T`  | `--test-dump`       | Test configuration, dump effective config to stdout, exit         |
@@ -41,7 +41,7 @@ If neither is set or the file is missing, Aastro exits with an error.
 ## Exit codes
 
 | Code | Meaning                                          |
-|------|---------------------------------------------------|
+|------|--------------------------------------------------|
 | `0`  | Success                                          |
 | `1`  | Generic runtime error                            |
 | `2`  | Configuration error (parse, validation, missing) |
@@ -51,7 +51,8 @@ failure.
 
 ## Testing Configuration
 
-`aastro -t` parses the configuration file, applies defaults, and validates the result. It does **not** start the server, bind ports, or connect to upstreams.
+`aastro -t` parses the configuration file, applies defaults, and validates the result. It does **not** start the server,
+bind ports, or connect to upstreams.
 
 ```bash
 $ aastro -t -c config.yaml
@@ -117,14 +118,15 @@ $ aastro -v
 aastro/v@@AASTRO_VERSION@@
 ```
 
-`aastro -V` prints the full build manifest. This example shows an illustrative manifest for tagged v0.15.0; the actual build metadata depends on the binary:
+`aastro -V` prints the full build manifest. This example shows an illustrative manifest for tagged v0.15.0; the actual
+build metadata depends on the binary:
 
 ```bash
 $ aastro -V
 aastro version: aastro/v0.15.0
-built with:     go1.26.12 (linux/amd64)
-built at:       2026-12-26T12:20:00Z
-commit:         abc1234
+built with:     go1.26.12 (linux/arm64)
+built at:       2026-12-26T12:16:12+03:00
+commit:         19e0adc
 ```
 
 Use `-V` when reporting bugs - the commit hash uniquely identifies the source revision the binary was built from.
@@ -149,7 +151,7 @@ docker run --rm capricont/aastro:@@AASTRO_VERSION@@ -V
 Aastro responds to standard process signals:
 
 | Signal    | Behaviour                                          |
-|-----------|-------------------------------------------------------|
+|-----------|----------------------------------------------------|
 | `SIGINT`  | Graceful shutdown (drain in-flight requests, exit) |
 | `SIGTERM` | Graceful shutdown                                  |
 
